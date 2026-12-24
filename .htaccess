@@ -1,0 +1,9 @@
+# Pengaman bila proyek diletakkan langsung di htdocs: semua permintaan dialihkan ke public/,
+# sehingga .env, kode, dan storage tidak pernah terlayani. Virtual Host ke folder public tetap cara yang dianjurkan.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

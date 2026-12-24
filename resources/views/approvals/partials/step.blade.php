@@ -1,0 +1,6 @@
+<div class="d-flex flex-wrap gap-2 align-items-start p-2 rounded" style="background:var(--surface-2)" data-item>
+    <select class="form-select" style="flex:1 1 180px;width:auto" name="steps[{{ $i }}][approver_type]" data-switch aria-label="Penyetuju">@foreach ($types as $k => $l)<option value="{{ $k }}" @selected($s?->approver_type === $k)>{{ $l }}</option>@endforeach</select>
+    <div data-when="role" style="flex:1 1 180px" hidden><select class="form-select" name="steps[{{ $i }}][role_name]" aria-label="Peran">@foreach ($roles as $r)<option value="{{ $r->name }}" @selected($s?->role_name === $r->name)>{{ $r->label }}</option>@endforeach</select></div>
+    <div data-when="employee" style="flex:1 1 220px" hidden><div class="picker" data-url="{{ route('employees.options') }}" data-name="x" data-multi="0"><input type="text" class="form-control" placeholder="Ketik nama atau NIP" autocomplete="off" aria-label="Pegawai" value="{{ $s?->employee?->fullName() }}" data-text="{{ $s?->employee?->fullName() }}"><input type="hidden" name="steps[{{ $i }}][employee_id]" value="{{ $s?->employee_id }}"></div></div>
+    <button type="button" class="icon-btn" data-remove aria-label="Hapus langkah"><i class="bi bi-x-lg"></i></button>
+</div>

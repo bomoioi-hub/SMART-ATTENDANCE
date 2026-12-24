@@ -1,0 +1,14 @@
+@extends('layouts.app')
+@section('title', 'Area GPS')
+@push('styles')<link rel="stylesheet" href="{{ $v('vendor/leaflet/leaflet.css') }}">@endpush
+@push('scripts')<script src="{{ $v('vendor/leaflet/leaflet.js') }}" defer></script><script src="{{ $v('js/maps.js') }}" defer></script>@endpush
+@section('content')
+<x-head title="Area absensi GPS" sub="Pegawai hanya dapat absen di dalam batas yang digambar. Pemeriksaan selalu dilakukan di server."><a class="btn btn-primary" href="{{ route('geofences.create') }}"><i class="bi bi-plus-lg"></i>Gambar area</a></x-head>
+@if ($rows->isEmpty())<section class="panel"><x-empty icon="bounding-box" title="Belum ada area">Selama belum ada area, absensi di kantor akan ditolak.</x-empty></section>@else
+<div class="stack"><div class="map tall" style="height:420px" data-map="map-data" data-wheel="1" aria-label="Peta seluruh area"></div>
+<section class="panel flush"><div class="table-responsive"><table class="table"><thead><tr><th>Nama</th><th>Lokasi</th><th class="n">Luas</th><th>Siapa yang boleh</th><th>Waktu</th><th>Status</th><th></th></tr></thead><tbody>
+@foreach ($rows as $p)<tr><td><i class="bi bi-square-fill me-1" style="color:{{ $p->color }}"></i><a class="row-link" href="{{ route('geofences.edit', $p) }}">{{ $p->name }}</a>@if ($p->is_travel_area)<br><small>Khusus dinas luar</small>@endif</td><td>{{ $p->workLocation?->name ?? '–' }}</td><td class="n">{{ $p->area_m2 >= 10000 ? number_format($p->area_m2 / 10000, 2, ',', '.').' ha' : number_format($p->area_m2, 0, ',', '.').' m²' }}</td><td>{{ $p->access_mode === 'all' ? 'Semua pegawai' : (collect([($n = $p->access->whereNotNull('unit_id')->count()) ? "$n unit" : null, ($m = $p->access->whereNotNull('employee_id')->count()) ? "$m pegawai" : null])->filter()->implode(', ') ?: 'Belum ada yang ditugaskan') }}</td><td><small>{{ $p->active_days ? collect($p->active_days)->map(fn ($d) => \App\Services\Master\MasterRegistry::WEEKDAYS[$d])->implode(' ') : 'Setiap hari' }}{{ $p->time_start ? ', '.substr($p->time_start, 0, 5).'–'.substr($p->time_end, 0, 5) : '' }}</small></td><td><span class="tag {{ $p->is_active ? 'ok' : '' }}">{{ $p->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
+<td><div class="d-flex gap-1 justify-content-end"><form method="post" action="{{ route('geofences.toggle', $p) }}">@csrf<button class="btn btn-sm btn-line">{{ $p->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></form><form method="post" action="{{ route('geofences.destroy', $p) }}" data-confirm="Hapus area {{ $p->name }}? Riwayat absensi tidak terpengaruh.">@csrf @method('DELETE')<button class="icon-btn" aria-label="Hapus {{ $p->name }}"><i class="bi bi-trash"></i></button></form></div></td></tr>@endforeach
+</tbody></table></div></section></div>@endif
+{!! json_script('map-data', ['areas' => $areas]) !!}
+@endsection

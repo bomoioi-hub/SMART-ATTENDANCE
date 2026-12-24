@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => 403, 'title' => 'Akses ditolak', 'text' => ($m = $exception->getMessage()) && ! preg_match('/^(This action|User does not|User is not)/', $m) ? $m : 'Peran Anda tidak memiliki hak untuk membuka halaman ini. Hubungi Super Admin bila Anda membutuhkannya.'])

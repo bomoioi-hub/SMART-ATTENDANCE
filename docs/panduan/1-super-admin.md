@@ -1,0 +1,45 @@
+# Panduan Super Admin
+
+Super Admin memegang seluruh hak akses. Gunakan akun ini untuk mengatur sistem, bukan untuk pekerjaan harian, dan aktifkan autentikasi dua faktor lewat **Akun dan keamanan**.
+
+![Dasbor](../gambar/02-dasbor-super-admin.png)
+
+## Membaca dasbor
+
+Baris pertama menampilkan kehadiran hari ini, skor disiplin bulan ini, dan anomali yang belum selesai. Baris kedua merinci status pegawai; klik sebuah angka untuk melihat daftarnya. Angka hari ini diperbarui setiap 30 detik. Grafik tren dapat diganti antara harian, mingguan, bulanan, dan tahunan. Hari dengan pegawai terjadwal sangat sedikit, misalnya piket Minggu, tidak ditampilkan pada grafik harian agar persentasenya tidak menyesatkan.
+
+## Identitas dan tampilan
+
+Buka **Identitas institusi** untuk mengganti nama aplikasi, logo, favicon, warna utama, teks halaman masuk, footer, serta kop dan penanda tangan laporan PDF.
+
+![Identitas institusi](../gambar/19-identitas-institusi.png)
+
+## Pengguna, peran, dan hak akses
+
+Akun pegawai paling mudah dibuat dari data pegawai. Menu **Pengguna** dipakai untuk akun tanpa data pegawai, misalnya auditor. Di **Peran dan hak akses** Anda dapat membuat peran baru dengan mencentang hak yang diperlukan. Hak Super Admin tidak dapat dikurangi, dan sistem selalu menyisakan minimal satu Super Admin aktif.
+
+![Hak akses](../gambar/18-peran-hak-akses.png)
+
+## Kebijakan
+
+Menu **Pengaturan** terbagi empat: kebijakan absensi (akurasi GPS, toleransi polygon, dinas luar, perangkat), kecerdasan buatan (ambang dan batas percobaan), notifikasi, serta keamanan dan retensi. Isi alasan perubahan agar tercatat di audit log. Ubah ambang wajah hanya berdasarkan hasil kalibrasi.
+
+**Alur persetujuan** mengatur urutan penyetuju setiap jenis pengajuan. **Penilaian disiplin** berisi rumus skor. Rumus ditulis dengan variabel yang tersedia, misalnya `persen_sah - bobot_alpa * alpa`, dan diperiksa sebelum disimpan.
+
+## Lisensi
+
+Halaman **Lisensi** menampilkan mode, tanggal, dan sisa trial. Masukkan key kapan saja untuk beralih ke versi penuh.
+
+![Lisensi](../gambar/20-lisensi.png)
+
+## Remunerasi
+
+Tetapkan aturan, lalu jalankan simulasi untuk satu bulan. Periksa hasilnya, ajukan, dan minta orang lain yang berwenang menyetujuinya; pengaju tidak dapat menyetujui sendiri. Setelah disetujui, hasil terkunci.
+
+![Remunerasi](../gambar/17-remunerasi.png)
+
+## Perawatan
+
+Periksa **Kesehatan sistem** setiap minggu. Unduh backup secara berkala dan simpan bersama `.env` di tempat lain. **Audit log** menampilkan siapa mengubah apa, lengkap dengan nilai sebelum dan sesudahnya.
+
+![Kesehatan sistem](../gambar/22-kesehatan-sistem.png)

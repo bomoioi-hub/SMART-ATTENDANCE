@@ -1,0 +1,90 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\GeofencePolygon;
+use App\Models\OrganizationalUnit;
+use App\Services\Geo\GeofenceService;
+use App\Services\Geo\Geometry;
+use App\Services\SettingStore;
+use Tests\TestCase;
+
+class GeofenceTest extends TestCase
+{
+    public function test_polygon_creation_validation_and_editing(): void
+    {
+        $this->actingAs($this->user('admin-kepegawaian'));
+        $unit = OrganizationalUnit::create(['code' => 'U', 'name' => 'Unit']);
+        $form = ['name' => 'Kampus', 'color' => '#0b6e4f', 'access_mode' => 'restricted', 'is_active' => 1, 'units' => [$unit->id], 'geojson' => json_encode(['type' => 'Polygon', 'coordinates' => [self::RING]])];
+        $this->post('/geofences', $form)->assertSessionHasNoErrors();
+        $p = GeofencePolygon::first();
+        $this->assertEqualsWithDelta(222.4 * 222, $p->area_m2, 300);
+        $this->assertSame($p->geometry()['coordinates'][0][0], $p->geometry()['coordinates'][0][4], 'Cincin polygon harus tertutup');
+        $this->assertSame([3.584, 98.67], [$p->min_lat, $p->min_lng]);
+
+        $bow = [[98.670, 3.584], [98.672, 3.586], [98.672, 3.584], [98.670, 3.586]];
+        $this->post('/geofences', ['geojson' => json_encode(['type' => 'Polygon', 'coordinates' => [$bow]])] + $form)->assertSessionHasErrors('geojson');
+        $swapped = array_map(fn ($c) => [$c[1], $c[0]], self::RING); // [lat, lng]: latitude 98 tidak mungkin
+        $this->post('/geofences', ['geojson' => json_encode(['type' => 'Polygon', 'coordinates' => [$swapped]])] + $form)->assertSessionHasErrors('geojson');
+        $this->put("/geofences/{$p->id}", ['name' => 'Kampus Baru', 'units' => []] + $form)->assertSessionHasNoErrors();
+        $this->assertSame(['Kampus Baru', 0], [$p->fresh()->name, $p->access()->count()]);
+        $this->postJson("/geofences/{$p->id}/test", ['latitude' => 3.585, 'longitude' => 98.671])->assertJson(['inside' => true]);
+    }
+
+    public function test_point_in_polygon_hole_multipolygon_and_distance(): void
+    {
+        $hole = [[98.6706, 3.5846], [98.6714, 3.5846], [98.6714, 3.5854], [98.6706, 3.5854]];
+        $g = Geometry::normalize(['type' => 'Polygon', 'coordinates' => [self::RING, $hole]]);
+        $this->assertTrue(Geometry::contains($g, 3.5842, 98.6702));
+        $this->assertFalse(Geometry::contains($g, 3.585, 98.671), 'Titik di dalam lubang berada di luar area');
+        $this->assertFalse(Geometry::contains($g, 98.6702, 3.5842), 'Urutan lat/lng tidak boleh tertukar');
+        $far = array_map(fn ($c) => [$c[0] + 0.01, $c[1]], self::RING);
+        $m = Geometry::normalize(['type' => 'MultiPolygon', 'coordinates' => [[self::RING], [$far]]]);
+        $this->assertTrue(Geometry::contains($m, 3.585, 98.681));
+        $this->assertFalse(Geometry::contains($m, 3.585, 98.676));
+        // 0,001 derajat lintang di utara batas = sekitar 111 m
+        $this->assertEqualsWithDelta(111.2, Geometry::distanceToBoundary($m, 3.587, 98.671), 0.5);
+        // Bentuk L (tidak beraturan)
+        $l = Geometry::normalize(['type' => 'Polygon', 'coordinates' => [[[0, 0], [3, 0], [3, 1], [1, 1], [1, 3], [0, 3]]]]);
+        $this->assertTrue(Geometry::contains($l, 2, 0.5));
+        $this->assertFalse(Geometry::contains($l, 2, 2));
+    }
+
+    public function test_outside_tolerance_and_accuracy_policies(): void
+    {
+        $this->area();
+        $e = $this->employee();
+        $eval = fn ($lat, $lng, $acc) => app(GeofenceService::class)->evaluate($e, $lat, $lng, $acc, now());
+        $this->assertSame('accepted', $eval(3.585, 98.671, 10)['decision']);
+        $out = $eval(3.595, 98.671, 10);
+        $this->assertSame(['rejected', 'outside', GeofenceService::OUTSIDE_MESSAGE], [$out['decision'], $out['result'], $out['message']]);
+        $this->assertSame('tolerance', $eval(3.58605, 98.671, 10)['result']); // 5,6 m di luar, toleransi 10 m
+        $this->assertSame('outside', $eval(3.5862, 98.671, 10)['result']);     // 22 m
+        $this->assertSame(['pending', 'low_accuracy'], array_values(array_slice($eval(3.585, 98.671, 400), 0, 2)));
+        $this->assertSame('rejected', $eval(3.700, 98.671, 400)['decision'], 'Akurasi buruk tidak menolong posisi yang jelas jauh');
+        $this->assertSame(['pending', 'no_gps'], array_values(array_slice($eval(null, null, null), 0, 2)));
+        $s = app(SettingStore::class);
+        $s->put('attendance.gps_low_accuracy_policy', 'reject');
+        $s->put('attendance.gps_unavailable_policy', 'reject');
+        $this->assertSame('rejected', $eval(3.585, 98.671, 400)['decision']);
+        $this->assertSame('rejected', $eval(null, null, null)['decision']);
+    }
+
+    public function test_access_by_unit_employee_and_time(): void
+    {
+        $parent = OrganizationalUnit::create(['code' => 'P', 'name' => 'P']);
+        $child = OrganizationalUnit::create(['code' => 'C', 'name' => 'C', 'parent_id' => $parent->id]);
+        [$open, $unitArea, $own] = [$this->area(['name' => 'Terbuka']), $this->area(['name' => 'Unit', 'access_mode' => 'restricted']), $this->area(['name' => 'Khusus', 'access_mode' => 'restricted'])];
+        $unitArea->access()->create(['unit_id' => $parent->id]);
+        [$a, $b] = [$this->employee('pegawai', ['unit_id' => $child->id]), $this->employee()];
+        $names = fn ($e, $at = null) => app(GeofenceService::class)->allowedPolygons($e->fresh(), $at ?? now())->pluck('name')->all();
+        $this->assertSame(['Terbuka', 'Unit'], $names($a));
+        $this->assertSame(['Terbuka'], $names($b));
+        $own->access()->create(['employee_id' => $b->id]);
+        $this->assertSame(['Khusus'], $names($b), 'Penugasan langsung bersifat membatasi');
+        $own->update(['active_days' => [2], 'time_start' => '07:00', 'time_end' => '10:00']);
+        $this->assertSame(['Khusus'], $names($b));
+        $this->assertSame([], $names($b, now()->setTime(12, 0)));
+        $this->assertSame([], $names($b, now()->addDay()));
+    }
+}

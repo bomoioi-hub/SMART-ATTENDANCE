@@ -1,0 +1,9 @@
+@extends('layouts.app')
+@section('title', 'Delegasi')
+@section('content')
+<x-head title="Delegasi persetujuan" sub="Selama masa berlaku, penerima delegasi dapat memutuskan pengajuan atas nama pemberi. Keduanya tercatat dalam riwayat." />
+<div class="grid-2">
+    <section class="panel flush">@if ($rows->isEmpty())<x-empty icon="person-lines-fill" title="Belum ada delegasi" />@else<div class="table-responsive"><table class="table"><thead><tr><th>Pemberi</th><th>Penerima</th><th>Berlaku</th><th>Status</th><th></th></tr></thead><tbody>@foreach ($rows as $d)@php $on = $d->is_active && $d->valid_until->endOfDay()->isFuture(); @endphp<tr><td>{{ $d->delegator->fullName() }}</td><td>{{ $d->delegate->fullName() }}<br><small>{{ $d->reason }}</small></td><td>{{ $d->valid_from->format('d/m/Y') }}–{{ $d->valid_until->format('d/m/Y') }}</td><td><span class="tag {{ $on ? 'ok' : '' }}">{{ ! $d->is_active ? 'Dihentikan' : ($on ? ($d->valid_from->isFuture() ? 'Akan datang' : 'Berlaku') : 'Selesai') }}</span></td><td>@if ($on)<form method="post" action="{{ route('delegations.destroy', $d) }}" data-confirm="Hentikan delegasi ini?">@csrf @method('DELETE')<button class="btn btn-sm btn-danger-line">Hentikan</button></form>@endif</td></tr>@endforeach</tbody></table></div><x-pager :rows="$rows" />@endif</section>
+    <form class="panel d-grid gap-3 align-self-start" method="post" action="{{ route('delegations.store') }}">@csrf<h2 class="m-0">Delegasi baru</h2>@if ($all)<x-picker name="delegator_id" label="Pemberi delegasi" required />@endif<x-picker name="delegate_id" label="Penerima delegasi" required /><div class="form-grid"><x-field name="valid_from" type="date" label="Mulai" :value="today()" required /><x-field name="valid_until" type="date" label="Sampai" required /></div><x-field name="reason" label="Alasan" /><button class="btn btn-primary">Simpan delegasi</button></form>
+</div>
+@endsection

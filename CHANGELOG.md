@@ -1,0 +1,17 @@
+# Catatan perubahan
+
+Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/) dan [Semantic Versioning](https://semver.org/lang/id/).
+
+## [1.0.0] - 2026-12-24
+
+### Ditambahkan
+- Wizard instalasi delapan tahap, trial 30 hari, dan aktivasi lewat key atau token bertanda tangan.
+- RBAC dengan lima peran bawaan dan peran dinamis, autentikasi dua faktor, serta audit log.
+- Manajemen pegawai, import Excel, hierarki atasan tanpa hubungan melingkar, dan bagan organisasi.
+- Area absensi polygon dan MultiPolygon dengan validasi di server.
+- Jadwal reguler, fleksibel, Ramadan, shift bergilir, dan shift lintas hari.
+- Absensi kamera langsung dengan tantangan acak, liveness, dan verifikasi wajah satu banding satu.
+- Pengajuan cuti, izin, dinas, lembur, dan koreksi dengan persetujuan berjenjang serta delegasi.
+- Deteksi anomali berbasis aturan dan Isolation Forest, prediksi keterlambatan, dan pengelompokan pola.
+- Dua puluh satu laporan (PDF, Excel, CSV, cetak), penilaian disiplin, dan remunerasi berbasis rumus.
+- REST API, PWA, notifikasi, backup dan restore, serta kendali privasi.

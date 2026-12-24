@@ -1,0 +1,9 @@
+@extends('layouts.app')
+@section('title', 'Lisensi')
+@section('content')
+@php $s = ['full' => ['ok', 'Versi penuh'], 'trial' => ['info', 'Trial'], 'expired' => ['bad', 'Trial berakhir, baca-saja'], 'invalid' => ['bad', 'Data lisensi tidak valid'], 'none' => ['bad', 'Belum ada']][$status]; @endphp
+<x-head title="Informasi lisensi" />
+<div class="grid-eq"><section class="panel"><div class="mb-3"><span class="tag {{ $s[0] }} fs-6">{{ $s[1] }}</span></div><dl class="dl"><dt>Dipasang</dt><dd>{{ $row?->installed_at->translatedFormat('j F Y, H.i') ?? '–' }}</dd>@if ($status === 'full')<dt>Diaktifkan</dt><dd>{{ $row->activated_at?->translatedFormat('j F Y, H.i') }}</dd><dt>Cara aktivasi</dt><dd>{{ ['key' => 'License key', 'signed_token' => 'Token bertanda tangan', 'online' => 'Server lisensi'][$row->method] ?? '–' }}</dd><dt>Sidik key</dt><dd class="mono">{{ substr($row->key_fingerprint, 0, 12) }}…</dd>@else<dt>Trial berakhir</dt><dd>{{ $row?->trial_ends_at->translatedFormat('j F Y, H.i') ?? '–' }}</dd><dt>Sisa waktu</dt><dd class="num">{{ $left }} hari</dd>@endif</dl>
+<p class="text-muted-2 mt-3 mb-0">Setelah trial berakhir, seluruh data tetap dapat dilihat dan diekspor. Absensi dan perubahan data baru berhenti sampai lisensi diaktifkan.</p></section>
+<form class="panel d-grid gap-3 align-self-start" method="post" action="{{ route('license.activate') }}">@csrf<h2 class="m-0">{{ $status === 'full' ? 'Ganti lisensi' : 'Aktifkan lisensi' }}</h2><x-field name="license_key" type="password" label="License key atau token" required autocomplete="off" />@unless ($key_ready || $token_ready)<div class="alert alert-warning m-0"><span>Salinan aplikasi ini belum memuat konfigurasi verifikasi lisensi (LICENSE_KEY_HASH atau LICENSE_PUBLIC_KEY), sehingga key apa pun akan ditolak. Gunakan paket distribusi resmi.</span></div>@endunless<div><button class="btn btn-primary">Aktifkan</button></div></form></div>
+@endsection

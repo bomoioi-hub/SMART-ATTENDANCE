@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd" bootstrap="vendor/autoload.php" colors="true">
+    <testsuites>
+        <testsuite name="Feature"><directory>tests/Feature</directory></testsuite>
+    </testsuites>
+    <source><include><directory>app</directory></include></source>
+    <php>
+        <!-- Pengujian memakai MySQL/MariaDB sungguhan karena aplikasi hanya mendukung keduanya.
+             Buat database smart_attendance_test lebih dulu; pengguna dan kata sandi diambil dari .env. -->
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="/>
+        <env name="APP_INSTALLED" value="true"/>
+        <env name="APP_URL" value="http://localhost"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="DB_CONNECTION" value="mysql"/>
+        <env name="DB_DATABASE" value="smart_attendance_test"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="AI_SERVICE_SECRET" value="testing-secret-testing-secret-testing-secret"/>
+        <env name="BIOMETRIC_KEY" value="base64:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="/>
+        <env name="LICENSE_KEY_HASH" value=""/>
+        <env name="LICENSE_PUBLIC_KEY" value=""/>
+        <env name="LICENSE_SERVER_URL" value=""/>
+    </php>
+</phpunit>

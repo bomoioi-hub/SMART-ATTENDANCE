@@ -1,0 +1,9 @@
+# Diuji pada Python 3.13 (Linux). Python 3.12-3.13 64-bit dianjurkan untuk Windows.
+fastapi==0.168.4
+uvicorn==0.54.0
+numpy==2.5.3
+opencv-contrib-python==5.0.0.93
+mediapipe==0.10.32
+onnxruntime==1.29.0
+scikit-learn==1.9.1
+joblib==1.6.0
