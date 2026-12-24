@@ -40,7 +40,7 @@ class AnomalyDetection extends Model
 
     public const RISKS = ['low' => 'Risiko rendah', 'medium' => 'Risiko sedang', 'high' => 'Risiko tinggi'];
 
-    public const STATUSES = ['open' => 'Baru', 'under_review' => 'Sedang diperiksa', 'verified' => 'Terverifikasi', 'false_positive' => 'False positive'];
+    public const STATUSES = ['open' => 'Baru', 'under_review' => 'Sedang diperiksa', 'verified' => 'Terverifikasi', 'false_positive' => 'Temuan keliru'];
 
     public function typeLabel(): string
     {

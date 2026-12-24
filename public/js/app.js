@@ -38,7 +38,7 @@ window.SA = {
     if (clocks.length) {
         const offset = Number(document.body.dataset.now) - Date.now();
         const f = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: document.body.dataset.tz });
-        const tick = () => clocks.forEach((c) => { c.textContent = f.format(new Date(Date.now() + offset)).replaceAll('.', ':'); });
+        const tick = () => clocks.forEach((c) => { c.textContent = f.format(new Date(Date.now() + offset)).replaceAll(':', '.'); });
         tick();
         setInterval(tick, 1000);
     }

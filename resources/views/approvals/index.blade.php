@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Persetujuan')
 @section('content')
-<x-head title="Persetujuan" sub="Pengajuan yang menunggu keputusan Anda, termasuk yang didelegasikan kepada Anda." />
+<x-head title="Persetujuan" sub="Pengajuan yang menunggu keputusan Anda, termasuk yang didelegasikan kepada Anda" />
 @if ($rows->isEmpty())<section class="panel"><x-empty icon="check2-all" title="Semua sudah diputuskan" /></section>@else
 <div class="stack">@foreach ($rows as $t)@php $r = $t->requestable; @endphp
     <form class="panel" method="post" action="{{ route('approvals.decide', $t) }}">@csrf

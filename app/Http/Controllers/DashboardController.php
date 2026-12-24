@@ -41,7 +41,7 @@ class DashboardController extends Controller
     {
         abort_unless($request->user()->can('attendance.monitor') || $request->user()->can('team.view'), 403);
 
-        return response()->json(['time' => now()->format('H:i:s'), 'today' => $stats->today($request->user(), ! $request->user()->can('attendance.monitor'))]);
+        return response()->json(['time' => now()->format('H.i.s'), 'today' => $stats->today($request->user(), ! $request->user()->can('attendance.monitor'))]);
     }
 
     private function personal(Employee $e)

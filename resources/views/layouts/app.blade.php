@@ -89,7 +89,7 @@
     <div class="d-flex flex-column min-w-0">
         <header class="top">
             <button class="icon-btn d-lg-none" data-menu aria-label="Buka menu"><i class="bi bi-list"></i></button>
-            <span class="clock" data-clock title="Waktu server">{{ now()->format('H:i:s') }}</span>
+            <span class="clock" data-clock title="Waktu server">{{ now()->format('H.i.s') }}</span>
             <span class="date">{{ now()->translatedFormat('l, j F Y') }}</span>
             <span class="ms-auto"></span>
             <button class="icon-btn" data-theme-toggle aria-label="Ganti mode terang atau gelap"><i class="bi bi-circle-half"></i></button>

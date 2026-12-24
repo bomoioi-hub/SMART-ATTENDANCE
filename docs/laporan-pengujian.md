@@ -6,7 +6,7 @@ Tanggal: 24 Desember 2026. Lingkungan: Ubuntu 24.04, PHP 8.3.6, Laravel 13.49, M
 
 | Rangkaian | Hasil |
 | --- | --- |
-| Laravel (`php artisan test`, database MariaDB sungguhan) | 60 lolos, 738 pernyataan |
+| Laravel (`php artisan test`, database MariaDB sungguhan) | 61 lolos, 742 pernyataan |
 | AI service (`pytest`, model sungguhan) | 11 lolos |
 
 | Permintaan | Pengujian |

@@ -116,7 +116,7 @@ class AnalyticsService
         $r = $this->ai->request('POST', '/v1/analytics/anomalies', ['rows' => $rows], 60);
         $n = 0;
         foreach ($r['anomalies'] as $a) {
-            $why = collect($a['reasons'])->map(fn ($x) => "{$x['feature']} {$x['value']} (umumnya {$x['typical']})")->implode('; ');
+            $why = collect($a['reasons'])->map(fn ($x) => $x['feature'].' '.$this->decimal($x['value']).' (umumnya '.$this->decimal($x['typical']).')')->implode('; ');
             $n += $this->risk->flag(Employee::find($a['employee_id']), 'pattern', $a['risk'], "Pola $days hari terakhir berbeda dari kebanyakan pegawai: $why.", ['score' => $a['score'], 'reasons' => $a['reasons'], 'algorithm' => 'Isolation Forest'], 'ml') ? 1 : 0;
         }
 
@@ -217,5 +217,11 @@ class AnalyticsService
     public static function parseDate(?string $d): Carbon
     {
         return $d ? Carbon::parse($d) : today()->addDay();
+    }
+
+    /** Angka untuk dibaca orang: koma desimal, paling banyak dua angka di belakangnya. */
+    private function decimal(mixed $n): string
+    {
+        return is_numeric($n) ? rtrim(rtrim(number_format((float) $n, 2, ',', '.'), '0'), ',') : (string) $n;
     }
 }

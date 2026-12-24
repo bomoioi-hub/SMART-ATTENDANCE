@@ -6,7 +6,7 @@ Super Admin memegang seluruh hak akses. Gunakan akun ini untuk mengatur sistem, 
 
 ## Membaca dasbor
 
-Baris pertama menampilkan kehadiran hari ini, skor disiplin bulan ini, dan anomali yang belum selesai. Baris kedua merinci status pegawai; klik sebuah angka untuk melihat daftarnya. Angka hari ini diperbarui setiap 30 detik. Grafik tren dapat diganti antara harian, mingguan, bulanan, dan tahunan. Hari dengan pegawai terjadwal sangat sedikit, misalnya piket Minggu, tidak ditampilkan pada grafik harian agar persentasenya tidak menyesatkan.
+Baris pertama menampilkan kehadiran, keterlambatan, dan ketidakhadiran hari ini beserta pembandingnya, serta skor disiplin bulan ini. Grafik **Kedatangan hari ini** menggambarkan setiap orang sebagai satu titik terhadap jam masuknya sendiri: titik di kiri garis datang lebih awal, dan titik kuning tua terlambat. Arahkan kursor ke sebuah titik untuk melihat nama dan jamnya. **Rincian hari ini** memuat status lainnya; klik barisnya untuk membuka daftarnya. Angka hari ini diperbarui setiap 30 detik. Grafik tren dapat diganti antara harian, mingguan, bulanan, dan tahunan. Hari dengan pegawai terjadwal sangat sedikit, misalnya piket Minggu, tidak ditampilkan pada grafik harian agar persentasenya tidak menyesatkan.
 
 ## Identitas dan tampilan
 

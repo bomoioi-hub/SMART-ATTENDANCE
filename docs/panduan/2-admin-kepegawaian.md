@@ -6,7 +6,7 @@ Tekan **Tambah pegawai** dan isi minimal ID pegawai serta nama. Pada **Atasan la
 
 ![Data pegawai](../gambar/06-data-pegawai.png)
 
-Untuk banyak pegawai, gunakan **Import Excel**. Unduh templatnya, isi kode unit dan jabatan sesuai data master, lalu unggah. Bila satu baris saja salah, tidak ada yang disimpan dan sistem menunjukkan barisnya.
+Untuk banyak pegawai, gunakan **Impor Excel**. Unduh templatnya, isi kode unit dan jabatan sesuai data master, lalu unggah. Bila satu baris saja salah, tidak ada yang disimpan dan sistem menunjukkan barisnya.
 
 Pada halaman profil Anda dapat mereset kata sandi, mengizinkan registrasi ulang wajah, menetapkan atasan pengganti, serta menyetujui atau memblokir perangkat. Mutasi unit cukup dilakukan lewat **Ubah**; riwayat unit dan atasan lama tetap tersimpan. Pegawai yang dihapus dapat dipulihkan dari filter **Dihapus**.
 
@@ -44,7 +44,7 @@ Menu **Persetujuan** berisi pengajuan yang sudah lolos dari atasan. **Semua peng
 
 ## Anomali
 
-Anomali adalah petunjuk, bukan vonis. Dengarkan penjelasan pegawai, isi catatan, lalu pilih **Terverifikasi** atau **False positive**. Keputusan tindak lanjut wajib diisi bila terverifikasi.
+Anomali adalah petunjuk, bukan vonis. Dengarkan penjelasan pegawai, isi catatan, lalu pilih **Terverifikasi** atau **Temuan keliru**. Keputusan tindak lanjut wajib diisi bila terverifikasi.
 
 ![Anomali](../gambar/14-anomali.png)
 

@@ -7,7 +7,7 @@
 <x-head title="Bukti absensi" :sub="'Nomor '.$event->receipt_no"><button class="btn btn-line" data-print><i class="bi bi-printer"></i>Cetak</button></x-head>
 <div class="grid-2">
     <section class="panel">
-        <div class="d-flex align-items-start gap-3 mb-3"><div><div class="text-muted-2">{{ $event->typeLabel() }}</div><div class="today-clock">{{ $event->occurred_at->format('H:i:s') }}</div><div>{{ $event->occurred_at->translatedFormat('l, j F Y') }}</div></div><span class="tag {{ $tone[0] }} ms-auto fs-6">{{ $tone[1] }}</span></div>
+        <div class="d-flex align-items-start gap-3 mb-3"><div><div class="text-muted-2">{{ $event->typeLabel() }}</div><div class="today-clock">{{ $event->occurred_at->format('H.i.s') }}</div><div>{{ $event->occurred_at->translatedFormat('l, j F Y') }}</div></div><span class="tag {{ $tone[0] }} ms-auto fs-6">{{ $tone[1] }}</span></div>
         @if ($event->reason && $event->status !== 'accepted')<div class="alert alert-{{ $event->status === 'rejected' ? 'danger' : 'warning' }}"><span>{{ $event->reason }}</span></div>@endif
         <dl class="dl">
             <dt>Pegawai</dt><dd>{{ $event->employee->fullName() }}</dd><dt>NIP</dt><dd class="num">{{ $event->employee->nip ?? $event->employee->employee_number }}</dd><dt>Unit kerja</dt><dd>{{ $event->employee->unit?->name ?? '–' }}</dd>

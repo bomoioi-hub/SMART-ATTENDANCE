@@ -160,7 +160,7 @@ class EmployeeController extends Controller
         @set_time_limit(300);
         $r = $this->service->import($file->getRealPath());
 
-        return back()->with('success', "Import selesai: {$r['created']} pegawai baru, {$r['updated']} diperbarui.")->with('accounts', $r['accounts']);
+        return back()->with('success', "Impor selesai: {$r['created']} pegawai baru, {$r['updated']} diperbarui.")->with('accounts', $r['accounts']);
     }
 
     public function template(TableExporter $exporter)

@@ -2,14 +2,14 @@
 @section('title', 'Dasbor pimpinan')
 @push('scripts')<script src="{{ $v('vendor/chart/chart.umd.min.js') }}" defer></script><script src="{{ $v('js/charts.js') }}" defer></script>@endpush
 @section('content')
-<x-head title="Dasbor pimpinan" sub="Pegawai yang berada di bawah garis atasan Anda.">
+<x-head title="Dasbor pimpinan" sub="Pegawai yang berada di bawah garis atasan Anda">
     <a class="btn btn-line" href="{{ route('attendance.live', ['type' => 'check_in']) }}"><i class="bi bi-camera-video"></i>Absen saya</a>
 </x-head>
 @if ($today['active'] === 0)
     <section class="panel"><x-empty icon="people" title="Belum ada bawahan">Admin kepegawaian menetapkan atasan langsung pada data setiap pegawai.</x-empty></section>
 @else
 <div class="stack">
-    @include('dashboard.partials.figures', ['people' => 'Total bawahan'])
+    @include('dashboard.partials.figures', ['people' => 'bawahan'])
     <div class="grid-2">
         <section class="panel flush"><div class="panel-top"><h2>Menunggu keputusan Anda</h2><a class="small" href="{{ route('approvals.index') }}">Buka persetujuan</a></div>
             @if ($inbox->isEmpty())<x-empty icon="check2-all" title="Tidak ada yang menunggu" />@else
@@ -26,5 +26,5 @@
     @include('dashboard.partials.heatmap')
 </div>
 @endif
-{!! json_script('charts', $charts) !!}
+{!! json_script('charts', $charts + ['arrivals' => $today['arrivals']]) !!}
 @endsection

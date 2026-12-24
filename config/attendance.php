@@ -109,7 +109,7 @@ return [
         'Pegawai' => [
             'employees.view_all' => 'Melihat seluruh pegawai',
             'employees.manage' => 'Menambah dan mengubah pegawai',
-            'employees.import' => 'Import dan export pegawai',
+            'employees.import' => 'Impor dan ekspor pegawai',
             'employees.reset_face' => 'Mengotorisasi reset wajah',
             'employees.devices' => 'Mengelola perangkat pegawai',
         ],

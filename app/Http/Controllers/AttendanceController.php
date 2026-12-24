@@ -89,7 +89,7 @@ class AttendanceController extends Controller
 
         return response()->json([
             'status' => $event->status, 'message' => $event->status === 'accepted' ? $event->typeLabel().' berhasil dicatat.' : $event->reason,
-            'receipt_no' => $event->receipt_no, 'time' => $event->occurred_at->format('H:i:s'), 'redirect' => route('attendance.receipt', $event),
+            'receipt_no' => $event->receipt_no, 'time' => $event->occurred_at->format('H.i.s'), 'redirect' => route('attendance.receipt', $event),
         ]);
     }
 

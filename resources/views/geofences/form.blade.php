@@ -3,7 +3,7 @@
 @push('styles')<link rel="stylesheet" href="{{ $v('vendor/leaflet/leaflet.css') }}"><link rel="stylesheet" href="{{ $v('vendor/geoman/leaflet-geoman.css') }}">@endpush
 @push('scripts')<script src="{{ $v('vendor/leaflet/leaflet.js') }}" defer></script><script src="{{ $v('vendor/geoman/leaflet-geoman.js') }}" defer></script><script src="{{ $v('js/maps.js') }}" defer></script>@endpush
 @section('content')
-<x-head :title="$p->exists ? $p->name : 'Gambar area baru'" sub="Pilih ikon polygon di kiri peta, klik setiap sudut, lalu klik titik pertama untuk menutup bentuk. Menggambar lebih dari satu bentuk menghasilkan MultiPolygon." />
+<x-head :title="$p->exists ? $p->name : 'Gambar area baru'" sub="Pilih ikon bentuk di kiri peta, klik setiap sudut, lalu klik titik pertama untuk menutup bentuk. Gambar lebih dari satu bentuk untuk lokasi yang terpisah." />
 <form method="post" action="{{ $p->exists ? route('geofences.update', $p) : route('geofences.store') }}" class="grid-2">@csrf @if ($p->exists) @method('PUT') @endif
     <input type="hidden" name="geojson" id="geojson" value="{{ old('geojson', $p->geojson) }}">
     <div class="stack">

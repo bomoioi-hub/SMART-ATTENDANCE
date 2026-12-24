@@ -1,5 +1,5 @@
 /* Service worker: hanya menyimpan aset statis dan halaman luring. Halaman berisi data pribadi tidak pernah disimpan. */
-const CACHE = 'sa-v1';
+const CACHE = 'sa-v2';
 const SHELL = ['/offline', '/css/app.css', '/vendor/bootstrap/bootstrap.min.css', '/vendor/fonts/plus-jakarta-sans.woff2', '/icons/icon.svg'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));

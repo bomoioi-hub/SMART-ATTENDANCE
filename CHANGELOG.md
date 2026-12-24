@@ -2,6 +2,17 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Grafik kedatangan hari ini di dasbor admin dan pimpinan: satu titik satu orang terhadap jam masuk masing-masing.
+
+### Diubah
+- Dasbor diringkas menjadi empat angka utama dengan pembanding; status lain dipindah ke daftar rincian.
+- Label berwarna hanya dipakai untuk status yang perlu diperhatikan.
+- Panel halaman masuk menampilkan contoh catatan satu hari kerja.
+- Jarak, ketebalan huruf, format jam, dan istilah antarmuka diseragamkan.
+
 ## [1.0.0] - 2026-12-24
 
 ### Ditambahkan

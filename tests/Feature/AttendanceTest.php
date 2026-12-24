@@ -15,6 +15,7 @@ use App\Models\ShiftTemplate;
 use App\Models\WorkSchedule;
 use App\Services\Ai\BiometricVault;
 use App\Services\Attendance\AttendanceEngine;
+use App\Services\Attendance\ScheduleResolver;
 use App\Services\SettingStore;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
@@ -314,5 +315,22 @@ class AttendanceTest extends TestCase
         $this->assertNull(AttendanceEvent::sole()->latitude);
         $this->assertDatabaseCount('attendance_records', 1);
         $this->assertDatabaseCount('attendance_verifications', 0);
+    }
+
+    public function test_dashboard_arrivals_are_relative_to_own_schedule_and_limited_to_scope(): void
+    {
+        $boss = $this->employee('pimpinan');
+        $mine = $this->employee('pegawai', ['supervisor_id' => $boss->id]);
+        $other = $this->employee();
+        $start = app(ScheduleResolver::class)->forDate($mine, now())->start;
+        $engine = app(AttendanceEngine::class);
+        $this->travelTo($start->copy()->addMinutes(45));
+        $engine->record($mine, 'check_in', $start->copy()->addMinutes(40));
+        $engine->record($other, 'check_in', $start->copy()->subMinutes(5));
+
+        $team = $this->actingAs($boss->user)->getJson('/dashboard/live')->assertOk()->json('today.arrivals');
+        $this->assertSame([[$mine->name, 40, true]], array_map(fn ($a) => [$a['name'], $a['diff'], $a['late']], $team));
+        $all = $this->actingAs($this->user('admin-kepegawaian'))->getJson('/dashboard/live')->assertOk()->json('today.arrivals');
+        $this->assertSame([-5, 40], array_column($all, 'diff'));
     }
 }

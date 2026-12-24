@@ -54,8 +54,16 @@ class DashboardStats
             'late' => $records->where('late_minutes', '>', 0)->count(), 'absent' => $missing + ($by['alpa'] ?? 0), 'sick' => $by['sakit'] ?? 0, 'permission' => $by['izin'] ?? 0,
             'leave' => $by['cuti'] ?? 0, 'travel' => $by['dinas_luar'] ?? 0, 'overtime' => $records->where('overtime_minutes', '>', 0)->count(),
             'not_out' => $inOffice->whereNull('check_out_at')->count(), 'pending' => $by['menunggu_verifikasi'] ?? 0,
+            'arrivals' => $this->arrivals($ids),
             'rate' => $scheduled ? round(min($present, $scheduled) / $scheduled * 100, 1) : null,
         ];
+    }
+
+    /** Selisih menit antara absen masuk dan jam masuk masing-masing pegawai hari ini; negatif berarti lebih awal. */
+    private function arrivals(Collection $ids): array
+    {
+        return AttendanceRecord::with('employee:id,name')->whereDate('work_date', today())->whereIn('employee_id', $ids)->whereNotNull('check_in_at')->whereNotNull('scheduled_in')->get(['id', 'employee_id', 'check_in_at', 'scheduled_in', 'late_minutes'])
+            ->map(fn ($r) => ['name' => $r->employee->name, 'at' => $r->check_in_at->format('H.i'), 'diff' => (int) floor($r->scheduled_in->diffInMinutes($r->check_in_at, false)), 'late' => $r->late_minutes > 0])->sortBy('diff')->values()->all();
     }
 
     public function overview(User $user, bool $team = false): array
@@ -93,7 +101,7 @@ class DashboardStats
             return $rows->groupBy(fn ($r) => Carbon::parse($r->work_date)->format($format))->map(fn ($g) => ['label' => Carbon::parse($g->first()->work_date)->translatedFormat($label), 'rate' => round($g->sum('hadir') / max(1, $g->sum('kerja')) * 100, 1), 'late' => (int) $g->sum('terlambat'), 'absent' => (int) $g->sum('alpa')])->values();
         };
         $yearRows = $base(today()->startOfYear()->subYears(2))->groupBy('work_date')->orderBy('work_date')->selectRaw("work_date, $agg")->toBase()->get()->filter(fn ($r) => $r->kerja > 0);
-        $row = fn ($r) => ['label' => Carbon::parse($r->work_date)->translatedFormat('j M'), 'rate' => round($r->hadir / max(1, $r->kerja) * 100, 1), 'late' => (int) $r->terlambat, 'absent' => (int) $r->alpa];
+        $row = fn ($r) => ['date' => substr((string) $r->work_date, 0, 10), 'label' => Carbon::parse($r->work_date)->translatedFormat('j M'), 'rate' => round($r->hadir / max(1, $r->kerja) * 100, 1), 'late' => (int) $r->terlambat, 'absent' => (int) $r->alpa];
 
         return [
             'trend' => [

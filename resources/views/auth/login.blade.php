@@ -19,10 +19,15 @@
         <p class="small text-muted-2 mt-4 mb-0">Lupa kata sandi? Hubungi admin kepegawaian untuk mendapatkan kata sandi sementara.</p>
     </div></section>
     <section class="say">
-        <div><h2>{{ $inst->login_headline ?: 'Hadir tepat waktu, tercatat apa adanya.' }}</h2><p>{{ $inst->login_subtext ?: 'Absensi pegawai dengan kamera langsung, verifikasi wajah, dan batas wilayah kerja.' }}</p></div>
-        <div class="dayline" aria-hidden="true">
-            @foreach ([['Sen', 14, 52], ['Sel', 12, 55], ['Rab', 13, 53], ['Kam', 15, 58], ['Jum', 12, 50]] as [$d, $a, $w])<div>{{ $d }}<i style="--a:{{ $a }}%;--w:{{ $w }}%"></i></div>@endforeach
-        </div>
+        <div><h2>{{ $inst->login_headline ?: 'Wajah cocok, lokasi benar, jam tercatat' }}</h2><p>{{ $inst->login_subtext ?: 'Kamera memeriksa orangnya secara langsung, GPS memeriksa tempatnya, dan server mencatat jamnya.' }}</p></div>
+        <figure class="daycard" role="img" aria-label="Contoh satu hari kerja: masuk 07.24, istirahat 12.00 sampai 13.00, pulang 16.06">
+            @foreach ([0, 3, 6, 9] as $h)<div class="hr" style="--at:{{ $h * 60 }}"><span>{{ sprintf('%02d.00', $h + 6) }}</span></div>@endforeach
+            <span class="work" style="--at:84;--len:522"></span><span class="rest" style="--at:360;--len:60"></span>
+            <div class="pt" style="--at:84"><b>07.24</b>Masuk<small>Wajah cocok, di dalam area kantor</small></div>
+            <div class="pt" style="--at:360"><b>12.00</b>Istirahat<small>Kembali pukul 13.00</small></div>
+            <div class="pt" style="--at:606"><b>16.06</b>Pulang<small>7 jam 42 menit bekerja</small></div>
+        </figure>
+        <p class="m-0 small">Contoh catatan satu hari kerja</p>
     </section>
 </div>
 @endsection

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Permintaan data pribadi')
 @section('content')
-<x-head title="Permintaan data pribadi" sub="Tanggapi permintaan pegawai atas datanya dalam jangka waktu yang diatur peraturan pelindungan data." />
+<x-head title="Permintaan data pribadi" sub="Tanggapi permintaan pegawai atas datanya dalam jangka waktu yang diatur peraturan pelindungan data" />
 @if ($rows->isEmpty())<section class="panel"><x-empty icon="incognito" title="Belum ada permintaan" /></section>@else<div class="stack">@foreach ($rows as $r)<section class="panel"><div class="panel-top"><h2>{{ $types[$r->type] }}</h2><span class="tag {{ ['open' => 'warn', 'resolved' => 'ok', 'declined' => 'bad'][$r->status] }}">{{ ['open' => 'Menunggu', 'resolved' => 'Selesai', 'declined' => 'Ditolak'][$r->status] }}</span></div><p class="text-muted-2">{{ $r->user->name }}, {{ $r->created_at->translatedFormat('j F Y, H.i') }}</p><p>{{ $r->message }}</p>@if ($r->status === 'open')<form method="post" action="{{ route('privacy.handle', $r) }}" class="d-grid gap-3">@csrf @method('PUT')<x-field name="response" type="textarea" label="Tanggapan" required /><div class="d-flex gap-2"><button class="btn btn-primary" name="status" value="resolved">Selesaikan</button><button class="btn btn-danger-line" name="status" value="declined">Tolak dengan penjelasan</button></div></form>@else<p class="mb-0"><b>{{ $r->handler?->name }}:</b> {{ $r->response }}</p>@endif</section>@endforeach {{ $rows->links() }}</div>@endif
 @endsection

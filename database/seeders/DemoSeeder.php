@@ -59,7 +59,7 @@ class DemoSeeder extends Seeder
         Institution::query()->first()?->delete();
         Institution::create([
             'app_name' => 'SMART ATTENDANCE AI', 'name' => 'Institut Contoh Nusantara', 'address' => 'Jalan Contoh Nomor 1', 'city' => 'Medan', 'phone' => '(061) 000-0000', 'email' => 'info@example.org',
-            'footer_text' => 'Data demo sintetis', 'login_headline' => 'Hadir tepat waktu, tercatat apa adanya.', 'login_subtext' => 'Absensi dengan kamera langsung, verifikasi wajah, dan batas wilayah kerja.',
+            'footer_text' => 'Data demo sintetis', 'login_headline' => null, 'login_subtext' => null,
             'report_signatory_name' => 'Nama Pejabat Contoh', 'report_signatory_title' => 'Kepala Biro Kepegawaian', 'report_signatory_nip' => '000000000000000000',
         ]);
         app(SettingStore::class)->forget();

@@ -36,6 +36,6 @@ class AttendanceCorrection extends Model
     public function kindLabel(): string
     {
         return 'Koreksi '.collect(['masuk' => $this->requested_in, 'pulang' => $this->requested_out])
-            ->filter()->map(fn ($v, $k) => $k.' '.$v->format('H:i'))->implode(', ');
+            ->filter()->map(fn ($v, $k) => $k.' '.$v->format('H.i'))->implode(', ');
     }
 }
