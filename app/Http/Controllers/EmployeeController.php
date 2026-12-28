@@ -84,7 +84,9 @@ class EmployeeController extends Controller
     public function update(Request $request, Employee $employee)
     {
         $data = $request->validate($this->service->rules($employee));
-        $data['polygons'] ??= [];
+        if ($request->user()->isSuperAdmin() || ! $employee->isMultiSite()) {
+            $data['polygons'] ??= []; // tidak ada yang dicentang berarti dikosongkan; untuk SVP kolomnya memang tidak ditampilkan
+        }
         [, $password] = $this->service->save($data, $employee);
 
         return redirect()->route('employees.show', $employee)->with('success', 'Perubahan disimpan.')->with('temp_password', $password);

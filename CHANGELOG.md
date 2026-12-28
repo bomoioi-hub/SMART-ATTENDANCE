@@ -13,6 +13,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/) dan [Semanti
 
 ### Diubah
 - Area yang terdaftar sebagai lokasi absen SVP hanya dapat diubah, dinonaktifkan, atau dihapus oleh Super Admin.
+- Penugasan langsung pegawai SVP ke area mana pun hanya dapat diubah Super Admin, baik dari data pegawai maupun dari Area GPS.
 - Dua absensi SVP yang berjauhan pada hari yang sama tidak lagi ditandai sebagai lokasi tidak konsisten; pemeriksaan perpindahan yang mustahil tetap berjalan.
 - Dasbor diringkas menjadi empat angka utama dengan pembanding; status lain dipindah ke daftar rincian.
 - Label berwarna hanya dipakai untuk status yang perlu diperhatikan.

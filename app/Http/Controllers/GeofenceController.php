@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Employee;
 use App\Models\EmployeeLocationAccess;
 use App\Models\GeofencePolygon;
 use App\Models\OrganizationalUnit;
@@ -80,6 +81,20 @@ class GeofenceController extends Controller
         abort_if($p->is_multi_site && ! auth()->user()->isSuperAdmin(), 403, 'Lokasi absen SVP hanya dapat diubah oleh Super Admin.');
     }
 
+    /** Menambah atau melepas pegawai berpangkat SVP dari suatu area hanya boleh dilakukan Super Admin. */
+    private function guardAssignments(Request $request, GeofencePolygon $p, array $employees): void
+    {
+        if ($request->user()->isSuperAdmin()) {
+            return;
+        }
+        $new = array_map('intval', $employees);
+        $old = $p->exists ? $p->access()->whereNotNull('employee_id')->pluck('employee_id')->map('intval')->all() : [];
+        $svp = Employee::findMany([...array_diff($new, $old), ...array_diff($old, $new)])->filter->isMultiSite();
+        if ($svp->isNotEmpty()) {
+            throw ValidationException::withMessages(['employees' => 'Penugasan area untuk pangkat SVP ('.$svp->pluck('name')->implode(', ').') hanya dapat diubah oleh Super Admin.']);
+        }
+    }
+
     private function persist(Request $request, GeofencePolygon $p): GeofencePolygon
     {
         $request->merge(['is_active' => $request->boolean('is_active'), 'is_travel_area' => $request->boolean('is_travel_area'), 'is_multi_site' => $request->boolean('is_multi_site')]);
@@ -98,6 +113,7 @@ class GeofenceController extends Controller
         }
         $units = $d['units'] ?? [];
         $employees = $d['employees'] ?? [];
+        $this->guardAssignments($request, $p, $employees);
         unset($d['units'], $d['employees']);
         $d['active_days'] = isset($d['active_days']) && count($d['active_days']) < 7 ? array_map('intval', $d['active_days']) : null;
 

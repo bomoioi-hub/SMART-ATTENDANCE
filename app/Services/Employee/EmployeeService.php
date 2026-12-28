@@ -74,6 +74,7 @@ class EmployeeService
     public function save(array $data, ?Employee $employee = null): array
     {
         $this->guardRole($data['role'] ?? null, $employee?->user);
+        $this->guardMultiSite($data, $employee);
 
         return DB::transaction(function () use ($data, $employee) {
             $before = $employee ? Arr::only($employee->getAttributes(), self::TRACKED) : [];
@@ -310,6 +311,32 @@ class EmployeeService
             if ($granted->contains(fn ($p) => ! $actor->can($p) && ! in_array($p, ['team.view', 'team.approve'], true))) {
                 throw ValidationException::withMessages(['role' => 'Anda tidak dapat memberikan peran dengan hak akses melebihi milik Anda.']);
             }
+        }
+    }
+
+    /**
+     * Penugasan area bagi pangkat SVP hanya boleh diubah Super Admin. Menaikkan pangkat menjadi SVP juga ditolak bila
+     * pegawai masih memiliki penugasan langsung; tanpa itu, area dapat dititipkan lebih dulu sebelum pangkatnya diubah.
+     */
+    private function guardMultiSite(array $data, ?Employee $employee): void
+    {
+        $actor = Auth::user();
+        if (! $actor || $actor->isSuperAdmin()) {
+            return;
+        }
+        $was = (bool) $employee?->isMultiSite();
+        $will = array_key_exists('rank', $data) ? (new Employee(['rank' => $data['rank']]))->isMultiSite() : $was;
+        if (! $was && ! $will) {
+            return;
+        }
+        $before = $employee ? $employee->locationAccess()->whereHas('polygon')->pluck('geofence_polygon_id')->map('intval')->sort()->values()->all() : [];
+        $after = array_key_exists('polygons', $data) ? collect($data['polygons'] ?? [])->map('intval')->unique()->sort()->values()->all() : $before;
+        $name = $data['name'] ?? $employee?->name;
+        if ($before !== $after) {
+            throw ValidationException::withMessages(['polygons' => "Penugasan area untuk pangkat SVP ($name) hanya dapat diubah oleh Super Admin."]);
+        }
+        if (! $was && $after) {
+            throw ValidationException::withMessages(['rank' => "$name masih ditugaskan ke area tertentu. Minta Super Admin mengubah pangkatnya menjadi SVP."]);
         }
     }
 

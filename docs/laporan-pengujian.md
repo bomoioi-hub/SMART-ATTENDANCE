@@ -6,7 +6,7 @@ Tanggal: 28 Desember 2026 untuk rangkaian Laravel; AI service dan pengujian manu
 
 | Rangkaian | Hasil |
 | --- | --- |
-| Laravel (`php artisan test`, database MariaDB sungguhan) | 64 lolos, 806 pernyataan |
+| Laravel (`php artisan test`, database MariaDB sungguhan) | 65 lolos, 832 pernyataan |
 | AI service (`pytest`, model sungguhan) | 11 lolos |
 
 | Permintaan | Pengujian |
