@@ -7,7 +7,7 @@ OUT=hasil; mkdir -p "$OUT"
 LOG="$OUT/server.jsonl"; : > "$LOG"
 python3 ci/server.py "$LOG" & SERVER=$!
 trap 'kill $SERVER' EXIT
-fail() { echo "GAGAL: $1"; adb logcat -d -t 400 > "$OUT/logcat.txt"; adb exec-out screencap -p > "$OUT/gagal.png"; cat "$LOG" "$OUT/dump.txt"; adb shell df | head -20; for x in ui ui2 ui3; do [ -f "$OUT/$x.xml" ] && head -c 2500 "$OUT/$x.xml"; echo; done; adb shell dumpsys window windows | grep -E 'mCurrentFocus|mFocusedApp'; grep -E 'AndroidRuntime|FATAL' "$OUT/logcat.txt" | head -40; exit 1; }
+fail() { echo "GAGAL: $1"; adb logcat -d -t 400 > "$OUT/logcat.txt"; adb exec-out screencap -p > "$OUT/gagal.png"; cat "$LOG" "$OUT/dump.txt"; for x in ui ui2 ui3; do [ -f "$OUT/$x.xml" ] && { echo "[$x]"; grep -oE '(text|bounds|resource-id)="[^"]+"' "$OUT/$x.xml" | head -60 | tr "\n" " "; }; echo; done; adb shell dumpsys window windows | grep -E 'mCurrentFocus|mFocusedApp'; grep -E 'AndroidRuntime|FATAL' "$OUT/logcat.txt" | head -40; exit 1; }
 dump() { # nama teks detik: ulangi sampai teks tampil di layar
   for _ in $(seq 1 "$3"); do
     adb shell uiautomator dump /data/local/tmp/ui.xml > "$OUT/dump.txt" 2>&1; adb shell cat /data/local/tmp/ui.xml > "$OUT/$1.xml"
@@ -19,6 +19,7 @@ dump() { # nama teks detik: ulangi sampai teks tampil di layar
 seen() { for _ in $(seq 1 "$2"); do grep -q "$1" "$LOG" && return 0; sleep 1; done; return 1; }
 
 adb shell input keyevent 82; adb shell input keyevent 4
+adb shell svc power stayon true
 adb logcat -c
 
 # 1. APK rilis dan debug: terpasang, terbuka, dan meminta alamat server.
