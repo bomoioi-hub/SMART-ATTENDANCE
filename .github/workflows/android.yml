@@ -54,7 +54,7 @@ jobs:
         include:
           - { api: 21, target: default }
           - { api: 23, target: default }
-          - { api: 26, target: google_apis }
+          - { api: 26, target: default }
           - { api: 29, target: google_apis }
           - { api: 31, target: google_apis }
           - { api: 33, target: google_apis }
