@@ -4,6 +4,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/) dan [Semanti
 
 ## [Belum dirilis]
 
+### Diperbaiki
+- Wizard instalasi memakai database yang sudah ada tanpa meminta hak CREATE DATABASE, sehingga dapat dijalankan di hosting bersama.
+
 ## [1.1.0] - 2026-12-28
 
 ### Ditambahkan

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Smart Attendance</string>
+    <string name="default_server" translatable="false">https://absen-smart.free.je</string>
+    <string name="setup_title">Hubungkan ke server</string>
+    <string name="setup_text">Isi alamat aplikasi absensi institusi Anda. Alamat harus memakai HTTPS agar kamera dan lokasi dapat digunakan.</string>
+    <string name="setup_hint">https://absensi.example.ac.id</string>
+    <string name="connect">Hubungkan</string>
+    <string name="invalid_server">Alamat tidak valid. Contoh: https://absensi.example.ac.id</string>
+    <string name="https_only">Alamat harus diawali https://</string>
+    <string name="error_title">Tidak dapat terhubung</string>
+    <string name="error_text">Periksa koneksi internet Anda, lalu coba lagi.\n\nServer: %1$s\nKeterangan: %2$s</string>
+    <string name="ssl_text">Sertifikat keamanan server tidak dapat dipercaya, sehingga sambungan dihentikan. Hubungi admin.\n\nServer: %1$s</string>
+    <string name="retry">Coba lagi</string>
+    <string name="change_server">Ganti server</string>
+    <string name="old_webview_title">Perbarui Android System WebView</string>
+    <string name="old_webview_text">Versi WebView di ponsel ini (%1$d) terlalu lama untuk absensi kamera; diperlukan versi %2$d atau lebih baru. Perbarui Android System WebView dan Google Chrome lewat Play Store.</string>
+    <string name="no_webview">Android System WebView tidak tersedia atau sedang diperbarui. Pasang atau perbarui lewat Play Store, lalu buka kembali aplikasi.</string>
+    <string name="update">Perbarui</string>
+    <string name="proceed">Tetap lanjutkan</string>
+    <string name="reload">Muat ulang</string>
+    <string name="exit">Keluar</string>
+    <string name="cancel">Batal</string>
+    <string name="settings">Buka pengaturan</string>
+    <string name="camera_denied">Izin kamera diperlukan untuk verifikasi wajah. Aktifkan pada pengaturan aplikasi.</string>
+    <string name="location_denied">Izin lokasi diperlukan untuk memeriksa area absensi. Aktifkan pada pengaturan aplikasi.</string>
+    <string name="location_coarse">Aktifkan lokasi akurat pada pengaturan aplikasi agar area absensi dapat diperiksa.</string>
+    <string name="location_off">Layanan lokasi ponsel sedang mati. Nyalakan agar area absensi dapat diperiksa.</string>
+    <string name="downloading">Mengunduh %1$s ke folder Download</string>
+    <string name="download_failed">Berkas tidak dapat diunduh.</string>
+    <string name="no_app">Tidak ada aplikasi yang dapat membuka tautan ini.</string>
+</resources>

@@ -45,8 +45,12 @@ class Installer
     {
         try {
             $pdo = new PDO("mysql:host={$db['host']};port={$db['port']};charset=utf8mb4", $db['username'], $db['password'] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]);
-            $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$db['database']}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-            $pdo->exec("USE `{$db['database']}`");
+            try {
+                $pdo->exec("USE `{$db['database']}`"); // hosting bersama biasanya tidak memberi hak CREATE DATABASE
+            } catch (Throwable) {
+                $pdo->exec("CREATE DATABASE `{$db['database']}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                $pdo->exec("USE `{$db['database']}`");
+            }
         } catch (Throwable $e) {
             return 'Koneksi gagal: '.$e->getMessage();
         }

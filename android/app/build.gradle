@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Penandatanganan: isi android/keystore.properties (tidak pernah masuk repository). Tanpa berkas itu, hasil rilis tidak bertanda tangan.
+def keystore = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) {
+    keystoreFile.withInputStream { keystore.load(it) }
+}
+
+android {
+    namespace 'id.smartattendance.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'id.smartattendance.app'
+        minSdk 21
+        targetSdk 35
+        versionCode 10200
+        versionName '1.2.0'
+    }
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            release {
+                storeFile rootProject.file(keystore['storeFile'])
+                storePassword keystore['storePassword']
+                keyAlias keystore['keyAlias']
+                keyPassword keystore['keyPassword']
+                enableV1Signing true
+                enableV2Signing true
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystoreFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint {
+        // Android 15 adalah target yang diuji; peringatan ketersediaan versi lebih baru tidak menggagalkan build.
+        disable 'OldTargetApi', 'GradleDependency', 'AndroidGradlePluginVersion'
+        abortOnError true
+    }
+}
