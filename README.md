@@ -68,6 +68,7 @@ GPS browser dapat dipalsukan dan liveness 2D tidak kebal terhadap semua serangan
 | Instalasi XAMPP dan HTTPS | [docs/panduan-instalasi.md](docs/panduan-instalasi.md) |
 | Penerapan di production | [docs/panduan-production.md](docs/panduan-production.md) |
 | REST API | [docs/api.md](docs/api.md) |
+| Aplikasi Android | [android/README.md](android/README.md) |
 | Model AI dan hasil uji | [docs/model-ai.md](docs/model-ai.md) |
 | Privasi dan keamanan | [docs/privasi-dan-keamanan.md](docs/privasi-dan-keamanan.md) |
 | Lisensi dan aktivasi | [docs/panduan-lisensi.md](docs/panduan-lisensi.md) |
