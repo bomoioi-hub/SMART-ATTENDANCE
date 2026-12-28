@@ -25,7 +25,7 @@ Semua gambar diambil dari aplikasi dengan data demo sintetis. Peta tampak tanpa 
 | Pegawai | Absen dengan kamera, mengajukan cuti, izin, dan koreksi, serta mengelola persetujuan data pribadinya |
 | Pimpinan | Memantau bawahan, memutuskan pengajuan, dan mendelegasikan persetujuan |
 | Admin Kepegawaian | Mengelola pegawai, jadwal, shift, dan area GPS, serta memeriksa anomali dan laporan |
-| Super Admin | Mengatur peran, identitas institusi, kebijakan, lisensi, remunerasi, dan backup |
+| Super Admin | Mendaftarkan lokasi absen SVP, mengatur peran, identitas institusi, kebijakan, lisensi, remunerasi, dan backup |
 | Auditor | Membaca audit log dan laporan tanpa dapat mengubah data |
 
 ## Teknologi
@@ -51,7 +51,7 @@ Untuk mencoba dengan data sintetis (113 pegawai, 30 hari absensi), atur koneksi 
 
 ## Hal yang perlu diketahui sebelum dipakai
 
-**Status versi 1.0.0: belum siap untuk absensi resmi.** Aplikasi belum pernah dijalankan di Windows dengan XAMPP, dan belum ada orang sungguhan yang mencoba absen di depan kameranya. Pengujian sejauh ini dilakukan di Linux. Lakukan uji coba terbatas dengan pegawai yang memberi izin sebelum memakainya secara luas; rinciannya ada di [laporan pengujian](docs/laporan-pengujian.md).
+**Status versi 1.1.0: belum siap untuk absensi resmi.** Aplikasi belum pernah dijalankan di Windows dengan XAMPP, dan belum ada orang sungguhan yang mencoba absen di depan kameranya. Pengujian sejauh ini dilakukan di Linux. Lakukan uji coba terbatas dengan pegawai yang memberi izin sebelum memakainya secara luas; rinciannya ada di [laporan pengujian](docs/laporan-pengujian.md).
 
 Kamera dan GPS browser hanya berfungsi lewat HTTPS atau `localhost`. Akses dari ponsel melalui alamat IP memerlukan sertifikat yang dipercaya ponsel itu.
 

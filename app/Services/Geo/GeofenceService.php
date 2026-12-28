@@ -16,6 +16,7 @@ class GeofenceService
     /**
      * Area yang boleh dipakai pegawai pada waktu tertentu. Penugasan langsung ke pegawai bersifat membatasi:
      * bila ada, hanya area itulah yang berlaku. Selain itu berlaku area unit ditambah area terbuka untuk semua.
+     * Pangkat SVP mendapat tambahan seluruh area yang didaftarkan Super Admin sebagai lokasi absen SVP.
      */
     public function allowedPolygons(Employee $employee, CarbonInterface $at): Collection
     {
@@ -25,12 +26,13 @@ class GeofenceService
         $direct = EmployeeLocationAccess::where('employee_id', $employee->id)->tap($valid)->pluck('geofence_polygon_id');
         $query = GeofencePolygon::where('is_active', true)->where('is_travel_area', false);
         if ($direct->isNotEmpty()) {
-            $query->whereIn('id', $direct);
+            $base = fn ($w) => $w->whereIn('id', $direct);
         } else {
             $units = array_filter(array_unique([...($employee->unit?->ancestorIds() ?? []), ...($employee->subunit?->ancestorIds() ?? [])]));
             $byUnit = EmployeeLocationAccess::whereIn('unit_id', $units)->tap($valid)->pluck('geofence_polygon_id');
-            $query->where(fn ($w) => $w->where('access_mode', 'all')->orWhereIn('id', $byUnit));
+            $base = fn ($w) => $w->where('access_mode', 'all')->orWhereIn('id', $byUnit);
         }
+        $query->where(fn ($q) => $q->where($base)->when($employee->isMultiSite(), fn ($w) => $w->orWhere('is_multi_site', true)));
 
         return $query->get()->filter(fn ($p) => $p->isUsableAt($at))->values();
     }

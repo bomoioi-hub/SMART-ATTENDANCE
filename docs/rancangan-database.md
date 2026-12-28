@@ -285,6 +285,7 @@ erDiagram
         varchar color
         varchar access_mode
         tinyint is_travel_area
+        tinyint is_multi_site
         longtext active_days
         time time_start
     }
@@ -298,7 +299,7 @@ erDiagram
     }
 ```
 
-`geofence_polygons`: GeoJSON dengan urutan [longitude, latitude] dan kotak batasnya.
+`geofence_polygons`: GeoJSON dengan urutan [longitude, latitude] dan kotak batasnya. `is_multi_site` menandai lokasi absen SVP yang didaftarkan Super Admin.
 
 ## Absensi dan biometrik
 

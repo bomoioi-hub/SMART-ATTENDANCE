@@ -1,12 +1,12 @@
-# Laporan pengujian versi 1.0.0
+# Laporan pengujian versi 1.1.0
 
-Tanggal: 24 Desember 2026. Lingkungan: Ubuntu 24.04, PHP 8.3.6, Laravel 13.49, MariaDB 10.11, Python 3.13, Google Chrome, dua inti CPU tanpa GPU.
+Tanggal: 28 Desember 2026 untuk rangkaian Laravel; AI service dan pengujian manual di bawah berasal dari versi 1.0.0, 24 Desember 2026. Lingkungan: Ubuntu 24.04, PHP 8.3.6, Laravel 13.49, MariaDB 10.11, Python 3.13, Google Chrome, dua inti CPU tanpa GPU.
 
 ## Otomatis
 
 | Rangkaian | Hasil |
 | --- | --- |
-| Laravel (`php artisan test`, database MariaDB sungguhan) | 61 lolos, 742 pernyataan |
+| Laravel (`php artisan test`, database MariaDB sungguhan) | 64 lolos, 806 pernyataan |
 | AI service (`pytest`, model sungguhan) | 11 lolos |
 
 | Permintaan | Pengujian |
@@ -16,6 +16,7 @@ Tanggal: 24 Desember 2026. Lingkungan: Ubuntu 24.04, PHP 8.3.6, Laravel 13.49, M
 | Instalasi | `InstallTest` |
 | CRUD pegawai, hierarki, pencegahan hierarki melingkar | `EmployeeTest` |
 | Pembuatan polygon, point in polygon, penolakan di luar area, akurasi GPS | `GeofenceTest`, `AttendanceTest` |
+| Absensi SVP di beberapa tempat dan pendaftaran lokasi oleh Super Admin | `GeofenceTest`, `AttendanceTest` |
 | Integrasi verifikasi wajah dan liveness | `AttendanceTest` (jawaban AI ditiru dan ditandatangani), `test_service.py` (model sungguhan) |
 | Duplikasi, shift, shift lintas hari | `AttendanceTest` |
 | Persetujuan cuti, koreksi, ekspor laporan, audit log | `RequestAndReportTest` |

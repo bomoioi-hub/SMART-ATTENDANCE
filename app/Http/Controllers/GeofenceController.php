@@ -42,6 +42,7 @@ class GeofenceController extends Controller
 
     public function update(Request $request, GeofencePolygon $polygon)
     {
+        $this->guardMultiSite($polygon);
         $this->persist($request, $polygon);
 
         return back()->with('success', 'Perubahan area disimpan.');
@@ -49,6 +50,7 @@ class GeofenceController extends Controller
 
     public function destroy(GeofencePolygon $polygon)
     {
+        $this->guardMultiSite($polygon);
         $polygon->delete();
 
         return redirect()->route('geofences.index')->with('success', 'Area dihapus.');
@@ -56,6 +58,7 @@ class GeofenceController extends Controller
 
     public function toggle(GeofencePolygon $polygon)
     {
+        $this->guardMultiSite($polygon);
         $polygon->update(['is_active' => ! $polygon->is_active]);
 
         return back()->with('success', $polygon->is_active ? 'Area diaktifkan.' : 'Area dinonaktifkan.');
@@ -71,16 +74,23 @@ class GeofenceController extends Controller
         return response()->json(['inside' => $inside, 'distance' => round(Geometry::distanceToBoundary($g, $d['latitude'], $d['longitude']), 1), 'tolerance' => setting('attendance.polygon_tolerance'), 'usable_now' => $polygon->isUsableAt(now())]);
     }
 
+    /** Lokasi absen SVP hanya boleh diubah Super Admin; tanpa ini batasnya dapat digeser oleh peran lain. */
+    private function guardMultiSite(GeofencePolygon $p): void
+    {
+        abort_if($p->is_multi_site && ! auth()->user()->isSuperAdmin(), 403, 'Lokasi absen SVP hanya dapat diubah oleh Super Admin.');
+    }
+
     private function persist(Request $request, GeofencePolygon $p): GeofencePolygon
     {
-        $request->merge(['is_active' => $request->boolean('is_active'), 'is_travel_area' => $request->boolean('is_travel_area')]);
+        $request->merge(['is_active' => $request->boolean('is_active'), 'is_travel_area' => $request->boolean('is_travel_area'), 'is_multi_site' => $request->boolean('is_multi_site')]);
+        abort_if($request->boolean('is_multi_site') && ! $request->user()->isSuperAdmin(), 403, 'Hanya Super Admin yang dapat mendaftarkan lokasi absen SVP.');
         $d = $request->validate([
             'name' => 'required|string|max:255', 'work_location_id' => ['nullable', Rule::exists('work_locations', 'id')->withoutTrashed()], 'geojson' => 'required|json|max:1000000',
-            'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'], 'access_mode' => 'required|in:all,restricted', 'is_active' => 'boolean', 'is_travel_area' => 'boolean',
+            'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'], 'access_mode' => 'required|in:all,restricted', 'is_active' => 'boolean', 'is_travel_area' => 'boolean', 'is_multi_site' => ['boolean', Rule::prohibitedIf($request->boolean('is_multi_site') && $request->boolean('is_travel_area'))],
             'active_days' => 'nullable|array', 'active_days.*' => 'integer|between:1,7', 'time_start' => 'nullable|required_with:time_end|date_format:H:i', 'time_end' => 'nullable|required_with:time_start|date_format:H:i',
             'valid_from' => 'nullable|date', 'valid_until' => 'nullable|date|after_or_equal:valid_from',
             'units' => 'nullable|array', 'units.*' => Rule::exists('organizational_units', 'id')->withoutTrashed(), 'employees' => 'nullable|array|max:500', 'employees.*' => Rule::exists('employees', 'id')->withoutTrashed(),
-        ], ['geojson.required' => 'Gambar area pada peta terlebih dahulu.']);
+        ], ['geojson.required' => 'Gambar area pada peta terlebih dahulu.', 'is_multi_site.prohibited' => 'Area khusus dinas luar tidak dapat sekaligus menjadi lokasi absen SVP.']);
         try {
             $g = Geometry::normalize(json_decode($d['geojson'], true) ?? []);
         } catch (InvalidArgumentException $e) {

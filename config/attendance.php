@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '1.0.0',
+    'version' => '1.1.0',
 
     'privacy_policy_version' => '2026-12',
 
@@ -55,6 +55,7 @@ return [
                 'attendance.polygon_tolerance' => ['Toleransi batas polygon (meter)', 'number', 10, 'required|integer|min:0|max:500', 'Posisi sedikit di luar garis masih diterima sejauh nilai ini.'],
                 'attendance.gps_unavailable_policy' => ['Jika GPS tidak tersedia', 'select', 'review', 'required|in:reject,review', 'Berlaku ketika browser tidak memberikan lokasi.', ['reject' => 'Tolak', 'review' => 'Verifikasi manual']],
                 'attendance.travel_policy' => ['Lokasi saat dinas luar', 'select', 'free', 'required|in:free,polygon,review', 'Berlaku bila ada pengajuan dinas luar yang disetujui pada hari itu.', ['free' => 'Bebas, koordinat tetap dicatat', 'polygon' => 'Harus di polygon tujuan dinas', 'review' => 'Selalu verifikasi manual']],
+                'attendance.multi_site_ranks' => ['Pangkat yang boleh absen di beberapa tempat', 'text', 'SVP, Senior Vice President', 'nullable|string|max:255', 'Pisahkan dengan koma. Dicocokkan utuh dengan kolom Pangkat pegawai tanpa membedakan huruf besar. Hanya berlaku di area yang didaftarkan Super Admin sebagai lokasi absen SVP.'],
                 'attendance.manual_request_enabled' => ['Izinkan permintaan verifikasi manual', 'boolean', true, 'boolean', 'Jalur alternatif bagi pegawai yang terkendala kamera, aksesibilitas, atau biometrik.'],
                 'attendance.device_binding' => ['Pengikatan perangkat', 'select', 'flag', 'required|in:off,flag,enforce', 'Perangkat baru ditandai atau harus disetujui admin lebih dulu.', ['off' => 'Nonaktif', 'flag' => 'Tandai sebagai anomali', 'enforce' => 'Wajib disetujui admin']],
                 'attendance.count_wfh_present' => ['Hitung WFH/WFA sebagai hadir', 'boolean', true, 'boolean', ''],

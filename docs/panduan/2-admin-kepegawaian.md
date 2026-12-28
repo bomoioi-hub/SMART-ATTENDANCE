@@ -20,6 +20,8 @@ Tekan **Gambar area**, cari lokasinya, pilih ikon polygon di kiri peta, lalu kli
 
 Pilih siapa yang boleh memakai area itu: semua pegawai, unit tertentu, atau pegawai tertentu. Pegawai yang ditugaskan langsung ke suatu area hanya dapat absen di area yang ditugaskan kepadanya. Beri jarak beberapa meter dari dinding gedung karena GPS di dalam ruangan kurang tepat.
 
+Area bertanda **Lokasi absen SVP** didaftarkan oleh Super Admin dan tidak dapat Anda ubah. Tugas Anda adalah mengisi kolom **Pangkat** pegawai dengan benar, karena pangkat SVP memberi hak absen di seluruh lokasi itu.
+
 ## Jadwal, shift, dan hari libur
 
 Setiap jadwal mengatur hari, jam, toleransi, dan kapan absen dibuka serta ditutup. Bila beberapa jadwal berlaku, prioritas tertinggi yang dipakai. Untuk Ramadan, buat jadwal dengan masa berlaku dan prioritas lebih tinggi; jadwal biasa kembali berlaku dengan sendirinya.

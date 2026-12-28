@@ -26,6 +26,17 @@ Menu **Pengaturan** terbagi empat: kebijakan absensi (akurasi GPS, toleransi pol
 
 **Alur persetujuan** mengatur urutan penyetuju setiap jenis pengajuan. **Penilaian disiplin** berisi rumus skor. Rumus ditulis dengan variabel yang tersedia, misalnya `persen_sah - bobot_alpa * alpa`, dan diperiksa sebelum disimpan.
 
+## Lokasi absen SVP
+
+Pegawai berpangkat SVP dapat absen di beberapa tempat, tetapi setiap tempat harus didaftarkan lebih dulu oleh Super Admin.
+
+1. Buka **Area GPS**, lalu tekan **Gambar area** atau pilih area yang sudah ada.
+2. Nyalakan **Daftarkan sebagai lokasi absen SVP**. Pilihan ini hanya tampil untuk Super Admin.
+3. Pada **Akses**, pilih **Hanya unit dan pegawai berikut** bila tempat itu tidak boleh dipakai pegawai lain, lalu simpan. Ulangi untuk setiap tempat.
+4. Pastikan kolom **Pangkat** pada data pegawai berisi `SVP`.
+
+SVP dapat absen masuk di satu tempat dan pulang di tempat lain. Area kerja yang biasa berlaku baginya tetap dapat dipakai. Tulisan pangkat dicocokkan utuh, sehingga `Asisten SVP` tidak ikut mendapat hak ini. Daftar pangkatnya diatur di **Pengaturan**, bagian kebijakan absensi.
+
 ## Lisensi
 
 Halaman **Lisensi** menampilkan mode, tanggal, dan sisa trial. Masukkan key kapan saja untuk beralih ke versi penuh.

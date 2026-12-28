@@ -87,4 +87,56 @@ class GeofenceTest extends TestCase
         $this->assertSame([], $names($b, now()->setTime(12, 0)));
         $this->assertSame([], $names($b, now()->addDay()));
     }
+
+    public function test_svp_uses_only_extra_areas_registered_by_super_admin(): void
+    {
+        $this->area(['name' => 'Kantor']);
+        $this->area(['name' => 'Cabang belum terdaftar', 'access_mode' => 'restricted']);
+        $this->area(['name' => 'Cabang A', 'access_mode' => 'restricted', 'is_multi_site' => true]);
+        $b = $this->area(['name' => 'Cabang B', 'access_mode' => 'restricted', 'is_multi_site' => true]);
+        $names = fn ($e) => app(GeofenceService::class)->allowedPolygons($e->fresh(), now())->pluck('name')->all();
+        $svp = $this->employee('pegawai', ['rank' => 'SVP']);
+        $this->assertSame(['Kantor', 'Cabang A', 'Cabang B'], $names($svp));
+        foreach ([' svp ', 'S.V.P.', 'senior vice president'] as $rank) {
+            $this->assertContains('Cabang A', $names($this->employee('pegawai', ['rank' => $rank])), $rank);
+        }
+        foreach ([null, '', 'VP', 'Asisten SVP', 'Penata'] as $rank) {
+            $this->assertSame(['Kantor'], $names($this->employee('pegawai', ['rank' => $rank])), (string) $rank);
+        }
+        $svp->locationAccess()->create(['geofence_polygon_id' => GeofencePolygon::firstWhere('name', 'Kantor')->id]);
+        $b->update(['is_active' => false]);
+        $this->assertSame(['Kantor', 'Cabang A'], $names($svp), 'Penugasan langsung ditambah lokasi SVP yang aktif');
+        app(SettingStore::class)->put('attendance.multi_site_ranks', null);
+        $this->assertSame(['Kantor'], $names($svp));
+        $this->assertSame(['Kantor'], $names($this->employee('pegawai', ['rank' => null])));
+    }
+
+    public function test_only_super_admin_registers_or_changes_svp_areas(): void
+    {
+        $form = ['name' => 'Cabang', 'color' => '#0b6e4f', 'access_mode' => 'restricted', 'is_active' => 1, 'is_multi_site' => 1, 'geojson' => json_encode(['type' => 'Polygon', 'coordinates' => [self::RING]])];
+        [$hr, $super] = [$this->user('admin-kepegawaian'), $this->user('super-admin')];
+        $this->actingAs($hr)->post('/geofences', $form)->assertForbidden();
+        $this->assertDatabaseCount('geofence_polygons', 0);
+        $this->get('/geofences/create')->assertOk()->assertDontSee('is_multi_site');
+
+        $this->actingAs($super)->get('/geofences/create')->assertOk()->assertSee('is_multi_site');
+        $this->post('/geofences', ['is_travel_area' => 1] + $form)->assertSessionHasErrors('is_multi_site');
+        $this->post('/geofences', $form)->assertSessionHasNoErrors();
+        $p = GeofencePolygon::sole();
+        $this->assertTrue($p->is_multi_site);
+        $this->get('/geofences')->assertOk()->assertSee('Lokasi absen SVP');
+
+        $this->actingAs($hr);
+        $this->put("/geofences/{$p->id}", ['is_multi_site' => 0, 'name' => 'Digeser'] + $form)->assertForbidden();
+        $this->post("/geofences/{$p->id}/toggle")->assertForbidden();
+        $this->delete("/geofences/{$p->id}")->assertForbidden();
+        $this->assertSame(['Cabang', true, true], [$p->fresh()->name, $p->fresh()->is_active, $p->fresh()->is_multi_site]);
+        $this->get("/geofences/{$p->id}/edit")->assertOk()->assertSee('Hanya Super Admin')->assertDontSee('Simpan area');
+        $svp = $this->employee('pegawai', ['rank' => 'SVP']);
+        $this->get("/employees/{$svp->id}")->assertOk()->assertSee('Lokasi absen SVP')->assertSee('Cabang');
+        $this->get("/employees/{$svp->id}/edit")->assertOk()->assertSee('Senior Vice President');
+
+        $this->actingAs($super)->put("/geofences/{$p->id}", ['is_multi_site' => 0] + $form)->assertSessionHasNoErrors();
+        $this->assertFalse($p->fresh()->is_multi_site);
+    }
 }

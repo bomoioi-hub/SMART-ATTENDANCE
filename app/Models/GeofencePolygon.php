@@ -16,7 +16,7 @@ class GeofencePolygon extends Model
 
     protected $guarded = []; // semua masukan melewati validate() dengan daftar kolom tegas
 
-    protected $attributes = ['is_active' => true, 'access_mode' => 'all', 'is_travel_area' => false];
+    protected $attributes = ['is_active' => true, 'access_mode' => 'all', 'is_travel_area' => false, 'is_multi_site' => false];
 
     protected function casts(): array
     {
@@ -24,6 +24,7 @@ class GeofencePolygon extends Model
             'active_days' => 'array',
             'is_active' => 'boolean',
             'is_travel_area' => 'boolean',
+            'is_multi_site' => 'boolean',
             'valid_from' => 'date',
             'valid_until' => 'date',
         ];

@@ -45,6 +45,11 @@ class User extends Authenticatable
         return $this->hasMany(PushSubscription::class);
     }
 
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole('super-admin');
+    }
+
     public function hasTwoFactor(): bool
     {
         return $this->two_factor_enabled_at !== null;

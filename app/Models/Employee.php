@@ -138,6 +138,15 @@ class Employee extends Model
         return trim(($this->front_title ? $this->front_title.' ' : '').$this->name.($this->back_title ? ', '.$this->back_title : ''));
     }
 
+    /** Pangkat yang boleh absen di beberapa tempat (bawaan: SVP), sebatas area yang didaftarkan Super Admin. */
+    public function isMultiSite(): bool
+    {
+        $key = fn (?string $s) => preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower((string) $s)); // "S.V.P." sama dengan "SVP"
+        $rank = $key($this->rank);
+
+        return $rank !== '' && in_array($rank, array_map($key, explode(',', (string) setting('attendance.multi_site_ranks'))), true);
+    }
+
     public function initials(): string
     {
         return collect(explode(' ', $this->name))->take(2)->map(fn ($p) => mb_substr($p, 0, 1))->implode('');

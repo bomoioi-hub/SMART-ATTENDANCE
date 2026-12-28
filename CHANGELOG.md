@@ -4,10 +4,16 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/) dan [Semanti
 
 ## [Belum dirilis]
 
+## [1.1.0] - 2026-12-28
+
 ### Ditambahkan
+- Pegawai berpangkat SVP dapat absen di beberapa tempat, terbatas pada area yang lebih dulu didaftarkan Super Admin sebagai lokasi absen SVP.
+- Pengaturan daftar pangkat yang mendapat hak tersebut (bawaan: SVP, Senior Vice President).
 - Grafik kedatangan hari ini di dasbor admin dan pimpinan: satu titik satu orang terhadap jam masuk masing-masing.
 
 ### Diubah
+- Area yang terdaftar sebagai lokasi absen SVP hanya dapat diubah, dinonaktifkan, atau dihapus oleh Super Admin.
+- Dua absensi SVP yang berjauhan pada hari yang sama tidak lagi ditandai sebagai lokasi tidak konsisten; pemeriksaan perpindahan yang mustahil tetap berjalan.
 - Dasbor diringkas menjadi empat angka utama dengan pembanding; status lain dipindah ke daftar rincian.
 - Label berwarna hanya dipakai untuk status yang perlu diperhatikan.
 - Panel halaman masuk menampilkan contoh catatan satu hari kerja.

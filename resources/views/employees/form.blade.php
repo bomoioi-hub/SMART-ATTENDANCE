@@ -11,7 +11,7 @@
     </div></section>
     <section class="panel"><h2>Kepegawaian</h2><div class="form-grid">
         <x-field name="employee_type_id" type="select" label="Jenis pegawai" :value="$e->employee_type_id" :options="$opt($types)" /><x-field name="employment_status" label="Status kepegawaian" :value="$e->employment_status" /><x-field name="position_id" type="select" label="Jabatan" :value="$e->position_id" :options="$opt($positions)" />
-        <x-field name="rank" label="Pangkat" :value="$e->rank" /><x-field name="grade" label="Golongan" :value="$e->grade" /><x-field name="joined_at" type="date" label="Tanggal mulai bekerja" :value="$e->joined_at" />
+        <x-field name="rank" label="Pangkat" :value="$e->rank" :help="setting('attendance.multi_site_ranks') ? 'Pangkat '.setting('attendance.multi_site_ranks').' boleh absen di semua lokasi SVP yang didaftarkan Super Admin.' : null" /><x-field name="grade" label="Golongan" :value="$e->grade" /><x-field name="joined_at" type="date" label="Tanggal mulai bekerja" :value="$e->joined_at" />
         <x-field name="unit_id" type="select" label="Unit kerja" :value="$e->unit_id" :options="$opt($units)" /><x-field name="subunit_id" type="select" label="Subunit kerja" :value="$e->subunit_id" :options="$opt($units, 'Tidak ada')" /><x-field name="work_location_id" type="select" label="Lokasi kerja" :value="$e->work_location_id" :options="$opt($locations)" />
         <x-field name="is_active" type="boolean" label="Pegawai aktif" :value="$e->is_active" />
     </div></section>
