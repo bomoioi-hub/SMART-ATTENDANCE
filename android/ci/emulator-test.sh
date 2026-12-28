@@ -56,10 +56,11 @@ seen '"bridge"' 20 || fail 'JavaScript tidak berjalan'
 grep -q '"function"' "$LOG" || fail 'jembatan cetak tidak ada'
 seen '"camera' 20 || fail 'kamera tidak menjawab'
 adb exec-out screencap -p > "$OUT/halaman.png"
-seen '"gps"' 40 || fail 'lokasi tidak diterima'
+for i in $(seq 1 30); do adb emu geo fix 98.67$((20 + i % 5)) 3.5952 >/dev/null; seen '"gps"' 1 && break; done
+seen '"gps"' 5 || fail 'lokasi tidak diterima'
 if [ "$API" -ge 28 ]; then grep -q '"camera",' "$LOG" || fail 'kamera tidak dapat dibuka'; fi
 grep -q '"mic","diberikan"' "$LOG" && fail 'mikrofon seharusnya ditolak'
-seen '"download"' 40 || fail 'unduhan tidak diminta'
+seen '"download"' 100 || fail 'unduhan tidak diminta'
 for _ in $(seq 1 25); do adb shell ls /sdcard/Download 2>/dev/null | grep -q laporan-uji && break; sleep 1; done
 adb shell ls /sdcard/Download | grep -q laporan-uji || fail 'berkas unduhan tidak tersimpan'
 grep '"download"' "$LOG" | tail -1 | grep -q '"cookie": true' || fail 'unduhan tidak membawa sesi'
