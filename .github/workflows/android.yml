@@ -24,7 +24,16 @@ jobs:
       - run: ./gradlew --no-daemon lintRelease assembleDebug assembleRelease
       - run: |
           TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
-          "$TOOLS/aapt2" dump badging app/build/outputs/apk/release/*.apk
+          cd app/build/outputs/apk/release
+          "$TOOLS/aapt2" dump badging app-release-unsigned.apk
+          # Kunci sekali pakai, hanya agar APK rilis dapat diuji di emulator.
+          keytool -genkeypair -keystore /tmp/uji.jks -storepass ujiujiuji -alias uji -keyalg RSA -dname CN=Uji
+          "$TOOLS/apksigner" sign --ks /tmp/uji.jks --ks-pass pass:ujiujiuji --out app-uji-signed.apk app-release-unsigned.apk
+      - name: APK rilis belum bertanda tangan
+        run: |
+          sha256sum app/build/outputs/apk/release/app-release-unsigned.apk
+          base64 -w 200 app/build/outputs/apk/release/app-release-unsigned.apk
+      - run: cat app/build/reports/lint-results-*.txt
       - uses: actions/upload-artifact@v4
         with:
           name: apk

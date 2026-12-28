@@ -4,7 +4,14 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/) dan [Semanti
 
 ## [Belum dirilis]
 
+## [1.2.0] - 2026-12-28
+
+### Ditambahkan
+- Aplikasi Android di folder `android`: kamera, GPS, unggah berkas, unduh laporan, dan cetak, untuk Android 5.0 ke atas. Alamat server dipilih saat pertama dibuka.
+- Uji otomatis aplikasi Android di emulator untuk delapan versi Android.
+
 ### Diperbaiki
+- Warna antarmuka pada browser dan WebView lama yang belum mengenal `color-mix()`.
 - Wizard instalasi memakai database yang sudah ada tanpa meminta hak CREATE DATABASE, sehingga dapat dijalankan di hosting bersama.
 
 ## [1.1.0] - 2026-12-28

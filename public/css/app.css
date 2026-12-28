@@ -21,6 +21,12 @@
     --bs-body-bg: var(--bg); --bs-body-color: var(--ink); --bs-border-color: var(--line); --bs-secondary-color: var(--ink-2); --bs-link-color: var(--brand-text); --bs-link-hover-color: var(--brand-text); --bs-tertiary-bg: var(--surface-2);
     color-scheme: dark;
 }
+/* WebView dan browser sebelum 2023 (Android 5 dan 6) belum mengenal color-mix(). */
+@supports not (color: color-mix(in srgb, #000 50%, #fff)) {
+    :root, [data-bs-theme=light] { --brand-soft: #e4efea; --brand-text: var(--brand); --dot: #98bfb1; }
+    [data-bs-theme=dark] { --brand-soft: #11302a; --brand-text: #8fc0ae; --dot: #59977f; }
+    .form-control, .form-select { border-color: #b9c3bd; }
+}
 body { font-feature-settings: 'tnum' 0; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, h5, b, strong, .fw-bold, .fw-semibold { font-weight: 600 !important; }
 h1 { font-size: 1.75rem; line-height: 1.15; } h2 { font-size: 1rem; } h3 { font-size: 1rem; }

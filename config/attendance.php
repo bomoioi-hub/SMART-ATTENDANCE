@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '1.1.0',
+    'version' => '1.2.0',
 
     'privacy_policy_version' => '2026-12',
 

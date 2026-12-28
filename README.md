@@ -51,7 +51,7 @@ Untuk mencoba dengan data sintetis (113 pegawai, 30 hari absensi), atur koneksi 
 
 ## Hal yang perlu diketahui sebelum dipakai
 
-**Status versi 1.1.0: belum siap untuk absensi resmi.** Aplikasi belum pernah dijalankan di Windows dengan XAMPP, dan belum ada orang sungguhan yang mencoba absen di depan kameranya. Pengujian sejauh ini dilakukan di Linux. Lakukan uji coba terbatas dengan pegawai yang memberi izin sebelum memakainya secara luas; rinciannya ada di [laporan pengujian](docs/laporan-pengujian.md).
+**Status versi 1.2.0: belum siap untuk absensi resmi.** Aplikasi belum pernah dijalankan di Windows dengan XAMPP, dan belum ada orang sungguhan yang mencoba absen di depan kameranya. Pengujian sejauh ini dilakukan di Linux. Lakukan uji coba terbatas dengan pegawai yang memberi izin sebelum memakainya secara luas; rinciannya ada di [laporan pengujian](docs/laporan-pengujian.md).
 
 Kamera dan GPS browser hanya berfungsi lewat HTTPS atau `localhost`. Akses dari ponsel melalui alamat IP memerlukan sertifikat yang dipercaya ponsel itu.
 

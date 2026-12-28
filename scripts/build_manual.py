@@ -45,7 +45,7 @@ for i, f in enumerate(sorted((DOCS / "panduan").glob("*.md")), 1):
 font = data_uri(ROOT / "public/vendor/fonts/plus-jakarta-sans.woff2")
 page = f"""<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Buku Panduan SMART ATTENDANCE AI</title>
 <style>@font-face {{ font-family: 'Plus Jakarta Sans'; src: url({font}); font-weight: 200 800; }}{CSS}</style></head><body>
-<section class="cover"><div><img src="{data_uri(ROOT / 'public/icons/icon.svg')}" alt=""><h1>Buku Panduan Pengguna</h1><p>SMART ATTENDANCE AI, sistem absensi pegawai dengan kamera langsung, verifikasi wajah, dan batas wilayah.</p></div><p>Versi 1.1.0, Desember 2026</p></section>
+<section class="cover"><div><img src="{data_uri(ROOT / 'public/icons/icon.svg')}" alt=""><h1>Buku Panduan Pengguna</h1><p>SMART ATTENDANCE AI, sistem absensi pegawai dengan kamera langsung, verifikasi wajah, dan batas wilayah.</p></div><p>Versi 1.2.0, Desember 2026</p></section>
 <section class="toc"><h1>Isi</h1><ol>{''.join(toc)}</ol><p>Tangkapan layar diambil dari aplikasi dengan data demo sintetis. Peta tampak tanpa jalan karena lingkungan pengambilan gambar tidak terhubung ke server peta. Potret pada halaman kamera adalah foto resmi NASA di domain publik.</p></section>
 {''.join(chapters)}</body></html>"""
 out = DOCS / "buku-panduan.html"

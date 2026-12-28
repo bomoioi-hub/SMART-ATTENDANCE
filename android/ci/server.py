@@ -9,7 +9,7 @@ PAGE = b"""<!doctype html><meta name=viewport content="width=device-width"><titl
 function send(k, v) { var x = new XMLHttpRequest(); x.open('POST', '/result'); x.send(JSON.stringify([k, v])); }
 send('engine', navigator.userAgent);
 send('bridge', typeof AndroidApp !== 'undefined' && typeof AndroidApp.print);
-if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { send('gps', [p.coords.latitude, p.coords.longitude]); }, function (e) { send('gps_error', e.code + ' ' + e.message); }, { enableHighAccuracy: true, timeout: 60000 });
+if (navigator.geolocation) navigator.geolocation.watchPosition(function (p) { send('gps', [p.coords.latitude, p.coords.longitude]); }, function (e) { send('gps_error', e.code + ' ' + e.message); }, { enableHighAccuracy: true, timeout: 60000 });
 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user' } }).then(function (s) {
   var v = document.getElementById('v'); v.srcObject = s; v.play();
   v.onplaying = function () { send('camera', [v.videoWidth, v.videoHeight]); };
