@@ -20,6 +20,7 @@ seen() { for _ in $(seq 1 "$2"); do grep -q "$1" "$LOG" && return 0; sleep 1; do
 
 adb shell input keyevent 82; adb shell input keyevent 4
 adb shell svc power stayon true
+adb shell settings put global hide_error_dialogs 1 # dialog macet milik aplikasi bawaan emulator
 adb logcat -c
 
 # 1. APK rilis dan debug: terpasang, terbuka, dan meminta alamat server.
