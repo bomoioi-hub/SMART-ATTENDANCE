@@ -73,6 +73,7 @@ class MasterRegistry
             'positions' => [
                 'title' => 'Jabatan', 'singular' => 'Jabatan', 'model' => EmployeePosition::class, 'permission' => 'master.manage', 'search' => ['code', 'name'], 'order' => ['level'], 'defaults' => ['is_active' => true, 'level' => 9],
                 'columns' => ['Kode' => 'code', 'Nama' => 'name', 'Tingkat' => 'level', 'Status' => $yes], 'blockers' => [[Employee::class, 'position_id', 'pegawai']],
+                'prepare' => self::guardSupervisorPosition(...),
                 'fields' => fn () => ['code' => $code('employee_positions'), 'name' => $name, 'level' => self::f('Tingkat', 'number', 'required|integer|between:1,20', '1 adalah tingkat tertinggi.'), 'is_active' => $active],
             ],
             'locations' => [
@@ -202,5 +203,15 @@ class MasterRegistry
             'break_start' => self::f('Mulai istirahat', 'time', 'nullable|date_format:H:i'), 'break_minutes' => self::f('Durasi istirahat (menit)', 'number', $m), 'effective_minutes' => self::f('Jam kerja efektif (menit)', 'number', $m),
             'overtime_after_minutes' => self::f('Lembur dihitung setelah (menit)', 'number', $m), 'flex_minutes' => self::f('Rentang fleksibel (menit)', 'number', $m, 'Jam masuk boleh bergeser sejauh ini; jam pulang ikut bergeser.'),
         ];
+    }
+
+    /** Mengganti nama jabatan yang sudah dipakai menjadi (atau dari) supervisor setara dengan mengubah hak absen pemegangnya. */
+    private static function guardSupervisorPosition(array $d, EmployeePosition $row): array
+    {
+        if ($row->exists && ! auth()->user()->isSuperAdmin() && (new EmployeePosition($d))->isMultiSite() !== $row->isMultiSite() && Employee::where('position_id', $row->id)->exists()) {
+            throw ValidationException::withMessages(['name' => 'Jabatan ini sudah dipakai pegawai. Mengubahnya menjadi atau dari supervisor hanya dapat dilakukan Super Admin.']);
+        }
+
+        return $d;
     }
 }

@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('geofence_polygons', function (Blueprint $t) {
-            $t->boolean('is_multi_site')->default(false)->after('is_travel_area')->comment('didaftarkan Super Admin sebagai lokasi absen SVP');
+            $t->boolean('is_multi_site')->default(false)->after('is_travel_area')->comment('didaftarkan Super Admin sebagai lokasi absen supervisor');
         });
     }
 

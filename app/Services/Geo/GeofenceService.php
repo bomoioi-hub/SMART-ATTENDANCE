@@ -16,7 +16,7 @@ class GeofenceService
     /**
      * Area yang boleh dipakai pegawai pada waktu tertentu. Penugasan langsung ke pegawai bersifat membatasi:
      * bila ada, hanya area itulah yang berlaku. Selain itu berlaku area unit ditambah area terbuka untuk semua.
-     * Pangkat SVP mendapat tambahan seluruh area yang didaftarkan Super Admin sebagai lokasi absen SVP.
+     * Jabatan supervisor mendapat tambahan seluruh area yang didaftarkan Super Admin sebagai lokasi absen supervisor.
      */
     public function allowedPolygons(Employee $employee, CarbonInterface $at): Collection
     {

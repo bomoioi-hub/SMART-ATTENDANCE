@@ -6,7 +6,7 @@ Tanggal: 28 Desember 2026 untuk rangkaian Laravel; AI service dan pengujian manu
 
 | Rangkaian | Hasil |
 | --- | --- |
-| Laravel (`php artisan test`, database MariaDB sungguhan) | 65 lolos, 832 pernyataan |
+| Laravel (`php artisan test`, database MariaDB sungguhan) | 65 lolos, 839 pernyataan |
 | AI service (`pytest`, model sungguhan) | 11 lolos |
 
 | Permintaan | Pengujian |
@@ -16,7 +16,7 @@ Tanggal: 28 Desember 2026 untuk rangkaian Laravel; AI service dan pengujian manu
 | Instalasi | `InstallTest` |
 | CRUD pegawai, hierarki, pencegahan hierarki melingkar | `EmployeeTest` |
 | Pembuatan polygon, point in polygon, penolakan di luar area, akurasi GPS | `GeofenceTest`, `AttendanceTest` |
-| Absensi SVP di beberapa tempat dan pendaftaran lokasi oleh Super Admin | `GeofenceTest`, `AttendanceTest` |
+| Absensi supervisor di beberapa tempat dan pendaftaran lokasi oleh Super Admin | `GeofenceTest`, `AttendanceTest` |
 | Integrasi verifikasi wajah dan liveness | `AttendanceTest` (jawaban AI ditiru dan ditandatangani), `test_service.py` (model sungguhan) |
 | Duplikasi, shift, shift lintas hari | `AttendanceTest` |
 | Persetujuan cuti, koreksi, ekspor laporan, audit log | `RequestAndReportTest` |

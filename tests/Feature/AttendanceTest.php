@@ -40,24 +40,24 @@ class AttendanceTest extends TestCase
         $this->assertSame('0.8200', AttendanceVerification::first()->face_similarity);
     }
 
-    public function test_svp_checks_in_and_out_at_different_registered_places(): void
+    public function test_supervisor_checks_in_and_out_at_different_registered_places(): void
     {
         $this->area();
         $far = ['type' => 'Polygon', 'coordinates' => [array_map(fn ($c) => [$c[0] + 0.1, $c[1]], self::RING)]]; // sekitar 11 km ke timur
         $branch = $this->area(['name' => 'Cabang', 'access_mode' => 'restricted'], $far);
         $there = ['longitude' => 98.771] + self::INSIDE;
         $this->fakeAi();
-        $svp = $this->enrolled('pegawai', ['rank' => 'SVP']);
-        $staff = $this->enrolled('pegawai', ['rank' => 'Penata']);
-        $this->punch($svp, 'check_in', $there)->assertUnprocessable()->assertJson(['code' => 'outside']); // belum didaftarkan
+        $spv = $this->enrolled('pegawai', ['position_id' => $this->position('Supervisor')]);
+        $staff = $this->enrolled('pegawai', ['position_id' => $this->position('Staf')]);
+        $this->punch($spv, 'check_in', $there)->assertUnprocessable()->assertJson(['code' => 'outside']); // belum didaftarkan
         $branch->update(['is_multi_site' => true]);
-        $this->punch($svp, 'check_in', $there)->assertOk()->assertJson(['status' => 'accepted']);
+        $this->punch($spv, 'check_in', $there)->assertOk()->assertJson(['status' => 'accepted']);
         $this->punch($staff, 'check_in', $there)->assertUnprocessable()->assertJson(['code' => 'outside']);
         $this->travelTo('2026-03-03 16:35:00');
-        $this->punch($svp, 'check_out')->assertOk()->assertJson(['status' => 'accepted']);
+        $this->punch($spv, 'check_out')->assertOk()->assertJson(['status' => 'accepted']);
         $rec = AttendanceRecord::sole();
         $this->assertSame([DayStatus::OnTime, 455], [$rec->status, $rec->work_minutes]);
-        $this->assertDatabaseMissing('anomaly_detections', ['employee_id' => $svp->id, 'type' => 'location_inconsistent']);
+        $this->assertDatabaseMissing('anomaly_detections', ['employee_id' => $spv->id, 'type' => 'location_inconsistent']);
     }
 
     public function test_duplicate_is_rejected(): void

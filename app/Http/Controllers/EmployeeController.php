@@ -85,7 +85,7 @@ class EmployeeController extends Controller
     {
         $data = $request->validate($this->service->rules($employee));
         if ($request->user()->isSuperAdmin() || ! $employee->isMultiSite()) {
-            $data['polygons'] ??= []; // tidak ada yang dicentang berarti dikosongkan; untuk SVP kolomnya memang tidak ditampilkan
+            $data['polygons'] ??= []; // tidak ada yang dicentang berarti dikosongkan; untuk supervisor kolomnya memang tidak ditampilkan
         }
         [, $password] = $this->service->save($data, $employee);
 

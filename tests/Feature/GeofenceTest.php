@@ -88,30 +88,32 @@ class GeofenceTest extends TestCase
         $this->assertSame([], $names($b, now()->addDay()));
     }
 
-    public function test_svp_uses_only_extra_areas_registered_by_super_admin(): void
+    public function test_supervisor_uses_only_extra_areas_registered_by_super_admin(): void
     {
         $this->area(['name' => 'Kantor']);
         $this->area(['name' => 'Cabang belum terdaftar', 'access_mode' => 'restricted']);
         $this->area(['name' => 'Cabang A', 'access_mode' => 'restricted', 'is_multi_site' => true]);
         $b = $this->area(['name' => 'Cabang B', 'access_mode' => 'restricted', 'is_multi_site' => true]);
         $names = fn ($e) => app(GeofenceService::class)->allowedPolygons($e->fresh(), now())->pluck('name')->all();
-        $svp = $this->employee('pegawai', ['rank' => 'SVP']);
-        $this->assertSame(['Kantor', 'Cabang A', 'Cabang B'], $names($svp));
-        foreach ([' svp ', 'S.V.P.', 'senior vice president'] as $rank) {
-            $this->assertContains('Cabang A', $names($this->employee('pegawai', ['rank' => $rank])), $rank);
+        $spv = $this->employee('pegawai', ['position_id' => $this->position('Supervisor')]);
+        $this->assertSame(['Kantor', 'Cabang A', 'Cabang B'], $names($spv));
+        foreach (['Supervisor Gudang', 'SPV', 'S.V.P.', 'supervisor-malam'] as $name) {
+            $this->assertContains('Cabang A', $names($this->employee('pegawai', ['position_id' => $this->position($name)])), $name);
         }
-        foreach ([null, '', 'VP', 'Asisten SVP', 'Penata'] as $rank) {
-            $this->assertSame(['Kantor'], $names($this->employee('pegawai', ['rank' => $rank])), (string) $rank);
+        $this->assertContains('Cabang A', $names($this->employee('pegawai', ['position_id' => $this->position('Pengawas lapangan', 'SPV-01')])));
+        foreach (['Staf', 'Asisten Supervisor', 'Supervisory', 'Kepala unit'] as $name) {
+            $this->assertSame(['Kantor'], $names($this->employee('pegawai', ['position_id' => $this->position($name)])), $name);
         }
-        $svp->locationAccess()->create(['geofence_polygon_id' => GeofencePolygon::firstWhere('name', 'Kantor')->id]);
+        $this->assertSame(['Kantor'], $names($this->employee('pegawai', ['rank' => 'Supervisor'])), 'Yang menentukan jabatan, bukan pangkat');
+        $spv->locationAccess()->create(['geofence_polygon_id' => GeofencePolygon::firstWhere('name', 'Kantor')->id]);
         $b->update(['is_active' => false]);
-        $this->assertSame(['Kantor', 'Cabang A'], $names($svp), 'Penugasan langsung ditambah lokasi SVP yang aktif');
-        app(SettingStore::class)->put('attendance.multi_site_ranks', null);
-        $this->assertSame(['Kantor'], $names($svp));
-        $this->assertSame(['Kantor'], $names($this->employee('pegawai', ['rank' => null])));
+        $this->assertSame(['Kantor', 'Cabang A'], $names($spv), 'Penugasan langsung ditambah lokasi supervisor yang aktif');
+        app(SettingStore::class)->put('attendance.multi_site_positions', null);
+        $this->assertSame(['Kantor'], $names($spv));
+        $this->assertSame(['Kantor'], $names($this->employee()));
     }
 
-    public function test_only_super_admin_registers_or_changes_svp_areas(): void
+    public function test_only_super_admin_registers_or_changes_supervisor_areas(): void
     {
         $form = ['name' => 'Cabang', 'color' => '#0b6e4f', 'access_mode' => 'restricted', 'is_active' => 1, 'is_multi_site' => 1, 'geojson' => json_encode(['type' => 'Polygon', 'coordinates' => [self::RING]])];
         [$hr, $super] = [$this->user('admin-kepegawaian'), $this->user('super-admin')];
@@ -124,7 +126,7 @@ class GeofenceTest extends TestCase
         $this->post('/geofences', $form)->assertSessionHasNoErrors();
         $p = GeofencePolygon::sole();
         $this->assertTrue($p->is_multi_site);
-        $this->get('/geofences')->assertOk()->assertSee('Lokasi absen SVP');
+        $this->get('/geofences')->assertOk()->assertSee('Lokasi absen supervisor');
 
         $this->actingAs($hr);
         $this->put("/geofences/{$p->id}", ['is_multi_site' => 0, 'name' => 'Digeser'] + $form)->assertForbidden();
@@ -132,45 +134,52 @@ class GeofenceTest extends TestCase
         $this->delete("/geofences/{$p->id}")->assertForbidden();
         $this->assertSame(['Cabang', true, true], [$p->fresh()->name, $p->fresh()->is_active, $p->fresh()->is_multi_site]);
         $this->get("/geofences/{$p->id}/edit")->assertOk()->assertSee('Hanya Super Admin')->assertDontSee('Simpan area');
-        $svp = $this->employee('pegawai', ['rank' => 'SVP']);
-        $this->get("/employees/{$svp->id}")->assertOk()->assertSee('Lokasi absen SVP')->assertSee('Cabang');
-        $this->get("/employees/{$svp->id}/edit")->assertOk()->assertSee('Senior Vice President');
+        $spv = $this->employee('pegawai', ['position_id' => $this->position('Supervisor')]);
+        $this->get("/employees/{$spv->id}")->assertOk()->assertSee('Lokasi absen supervisor')->assertSee('Cabang');
+        $this->get("/employees/{$spv->id}/edit")->assertOk()->assertSee('Jabatan supervisor boleh absen');
 
         $this->actingAs($super)->put("/geofences/{$p->id}", ['is_multi_site' => 0] + $form)->assertSessionHasNoErrors();
         $this->assertFalse($p->fresh()->is_multi_site);
     }
 
-    public function test_only_super_admin_assigns_svp_to_areas(): void
+    public function test_only_super_admin_assigns_supervisors_to_areas(): void
     {
         [$a, $b] = [$this->area(['name' => 'A']), $this->area(['name' => 'B'])];
         [$hr, $super] = [$this->user('admin-kepegawaian'), $this->user('super-admin')];
-        $svp = $this->employee('pegawai', ['rank' => 'SVP']);
-        $staff = $this->employee('pegawai', ['rank' => 'VP']);
+        $spv = $this->employee('pegawai', ['position_id' => $this->position('Supervisor')]);
+        $staff = $this->employee('pegawai', ['position_id' => $this->position('Staf')]);
         $ids = fn ($e) => $e->locationAccess()->orderBy('geofence_polygon_id')->pluck('geofence_polygon_id')->all();
-        $emp = fn ($e, array $x = []) => $x + ['employee_number' => $e->employee_number, 'name' => $e->name, 'rank' => $e->rank, 'is_active' => 1];
+        $emp = fn ($e, array $x = []) => $x + ['employee_number' => $e->employee_number, 'name' => $e->name, 'position_id' => $e->position_id, 'is_active' => 1];
         $geo = fn ($p, array $employees) => ['name' => $p->name, 'color' => '#0b6e4f', 'access_mode' => 'all', 'is_active' => 1, 'employees' => $employees, 'geojson' => $p->geojson];
 
-        $this->actingAs($super)->put("/employees/{$svp->id}", $emp($svp, ['polygons' => [$a->id]]))->assertSessionHasNoErrors();
-        $this->assertSame([$a->id], $ids($svp));
+        $this->actingAs($super)->put("/employees/{$spv->id}", $emp($spv, ['polygons' => [$a->id]]))->assertSessionHasNoErrors();
+        $this->assertSame([$a->id], $ids($spv));
 
-        $this->actingAs($hr)->put("/employees/{$svp->id}", $emp($svp, ['polygons' => [$a->id, $b->id]]))->assertSessionHasErrors('polygons');
-        $this->put("/employees/{$svp->id}", $emp($svp, ['rank' => 'VP', 'polygons' => [$b->id]]))->assertSessionHasErrors('polygons');
-        $this->post('/employees', ['employee_number' => 'BARU', 'name' => 'Baru', 'rank' => 'SVP', 'is_active' => 1, 'polygons' => [$a->id]])->assertSessionHasErrors('polygons');
-        $this->put("/geofences/{$b->id}", $geo($b, [$svp->id]))->assertSessionHasErrors('employees');
+        $this->actingAs($hr)->put("/employees/{$spv->id}", $emp($spv, ['polygons' => [$a->id, $b->id]]))->assertSessionHasErrors('polygons');
+        $this->put("/employees/{$spv->id}", $emp($spv, ['position_id' => $this->position('Staf'), 'polygons' => [$b->id]]))->assertSessionHasErrors('polygons');
+        $this->post('/employees', ['employee_number' => 'BARU', 'name' => 'Baru', 'position_id' => $this->position('Supervisor'), 'is_active' => 1, 'polygons' => [$a->id]])->assertSessionHasErrors('polygons');
+        $this->put("/geofences/{$b->id}", $geo($b, [$spv->id]))->assertSessionHasErrors('employees');
         $this->put("/geofences/{$a->id}", $geo($a, []))->assertSessionHasErrors('employees');
-        $this->get("/employees/{$svp->id}/edit")->assertOk()->assertDontSee('polygons[]');
-        $this->put("/employees/{$svp->id}", $emp($svp, ['phone' => '0811']))->assertSessionHasNoErrors(); // data lain tetap dapat diubah
-        $this->assertSame([[$a->id], '0811'], [$ids($svp), $svp->fresh()->phone]);
+        $this->get("/employees/{$spv->id}/edit")->assertOk()->assertDontSee('polygons[]');
+        $this->put("/employees/{$spv->id}", $emp($spv, ['phone' => '0811']))->assertSessionHasNoErrors(); // data lain tetap dapat diubah
+        $this->assertSame([[$a->id], '0811'], [$ids($spv), $spv->fresh()->phone]);
 
-        $this->put("/geofences/{$a->id}", $geo($a, [$svp->id, $staff->id]))->assertSessionHasNoErrors(); // SVP yang sudah ada tidak menghalangi
+        $this->put("/geofences/{$a->id}", $geo($a, [$spv->id, $staff->id]))->assertSessionHasNoErrors(); // supervisor yang sudah ada tidak menghalangi
         $this->assertSame([$a->id], $ids($staff));
-        $this->put("/employees/{$staff->id}", $emp($staff, ['rank' => 'SVP', 'polygons' => [$a->id]]))->assertSessionHasErrors('rank');
+        $this->put("/employees/{$staff->id}", $emp($staff, ['position_id' => $this->position('Supervisor'), 'polygons' => [$a->id]]))->assertSessionHasErrors('position_id');
         $this->put("/employees/{$staff->id}", $emp($staff))->assertSessionHasNoErrors();
-        $this->put("/employees/{$staff->id}", $emp($staff, ['rank' => 'SVP']))->assertSessionHasNoErrors();
-        $this->assertSame(['SVP', []], [$staff->fresh()->rank, $ids($staff)]);
+        $this->put("/employees/{$staff->id}", $emp($staff, ['position_id' => $this->position('Supervisor')]))->assertSessionHasNoErrors();
+        $this->assertSame(['Supervisor', []], [$staff->fresh()->position->name, $ids($staff)]);
 
-        $this->actingAs($super)->put("/geofences/{$b->id}", $geo($b, [$svp->id]))->assertSessionHasNoErrors();
-        $this->put("/employees/{$svp->id}", $emp($svp))->assertSessionHasNoErrors();
-        $this->assertSame([], $ids($svp));
+        $used = $this->employee('pegawai', ['position_id' => $this->position('Pengawas', 'PGW')]);
+        $rename = ['code' => 'PGW', 'name' => 'Supervisor Lapangan', 'level' => 7, 'is_active' => 1];
+        $this->put("/master/positions/{$used->position_id}", $rename)->assertSessionHasErrors('name');
+        $this->put("/master/positions/{$used->position_id}", ['name' => 'Pengawas Lapangan'] + $rename)->assertSessionHasNoErrors();
+        $this->actingAs($super)->put("/master/positions/{$used->position_id}", $rename)->assertSessionHasNoErrors();
+        $this->assertTrue($used->fresh()->isMultiSite());
+
+        $this->actingAs($super)->put("/geofences/{$b->id}", $geo($b, [$spv->id]))->assertSessionHasNoErrors();
+        $this->put("/employees/{$spv->id}", $emp($spv))->assertSessionHasNoErrors();
+        $this->assertSame([], $ids($spv));
     }
 }

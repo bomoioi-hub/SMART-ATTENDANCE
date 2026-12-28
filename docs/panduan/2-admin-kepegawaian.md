@@ -20,7 +20,7 @@ Tekan **Gambar area**, cari lokasinya, pilih ikon polygon di kiri peta, lalu kli
 
 Pilih siapa yang boleh memakai area itu: semua pegawai, unit tertentu, atau pegawai tertentu. Pegawai yang ditugaskan langsung ke suatu area hanya dapat absen di area yang ditugaskan kepadanya. Beri jarak beberapa meter dari dinding gedung karena GPS di dalam ruangan kurang tepat.
 
-Area bertanda **Lokasi absen SVP** didaftarkan oleh Super Admin dan tidak dapat Anda ubah. Tugas Anda adalah mengisi kolom **Pangkat** pegawai dengan benar, karena pangkat SVP memberi hak absen di seluruh lokasi itu. Penugasan area bagi SVP juga hanya dapat diubah Super Admin. Bila pegawai yang akan dinaikkan menjadi SVP masih ditugaskan ke area tertentu, minta Super Admin mengubah pangkatnya.
+Area bertanda **Lokasi absen supervisor** didaftarkan oleh Super Admin dan tidak dapat Anda ubah. Pilih **Jabatan** pegawai dengan benar, karena jabatan supervisor memberi hak absen di seluruh lokasi itu. Penugasan area bagi supervisor juga hanya dapat diubah Super Admin. Bila pegawai yang akan menjadi supervisor masih ditugaskan ke area tertentu, minta Super Admin mengubah jabatannya.
 
 ## Jadwal, shift, dan hari libur
 

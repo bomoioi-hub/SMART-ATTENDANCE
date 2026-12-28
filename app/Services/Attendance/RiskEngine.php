@@ -85,7 +85,7 @@ class RiskEngine
             $speed = $meters / 1000 / $hours;
             if ($meters > 5000 && $speed > 250) {
                 $this->flag($e, 'impossible_travel', $speed > 900 ? 'high' : 'medium', 'Berpindah '.round($meters / 1000, 1).' km dalam '.minutes_text((int) round($hours * 60)).' (sekitar '.round($speed).' km/jam).', ['distance_m' => (int) $meters, 'speed_kmh' => (int) $speed, 'previous_event' => $prev->receipt_no]);
-            } elseif ($meters > 3000 && $event->attendance_record_id === $prev->attendance_record_id && $event->geofence_result === 'inside' && ! $e->isMultiSite()) { // SVP memang boleh berpindah lokasi
+            } elseif ($meters > 3000 && $event->attendance_record_id === $prev->attendance_record_id && $event->geofence_result === 'inside' && ! $e->isMultiSite()) { // supervisor memang boleh berpindah lokasi
                 $this->flag($e, 'location_inconsistent', 'low', 'Dua absensi pada hari kerja yang sama berjarak '.round($meters / 1000, 1).' km.', ['distance_m' => (int) $meters]);
             }
         }

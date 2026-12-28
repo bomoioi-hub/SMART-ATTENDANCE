@@ -3,6 +3,7 @@
 namespace Tests;
 
 use App\Models\Employee;
+use App\Models\EmployeePosition;
 use App\Models\GeofencePolygon;
 use App\Models\Institution;
 use App\Models\PrivacyConsent;
@@ -52,6 +53,11 @@ abstract class TestCase extends BaseTestCase
     protected function employee(string $role = 'pegawai', array $attrs = []): Employee
     {
         return Employee::factory()->withUser($role)->create($attrs);
+    }
+
+    protected function position(string $name, ?string $code = null): int
+    {
+        return EmployeePosition::firstOrCreate(['name' => $name], ['code' => $code ?? 'J'.(EmployeePosition::max('id') + 1), 'level' => 7])->id;
     }
 
     protected function area(array $attrs = [], ?array $geometry = null): GeofencePolygon

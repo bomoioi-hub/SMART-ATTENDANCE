@@ -299,7 +299,7 @@ erDiagram
     }
 ```
 
-`geofence_polygons`: GeoJSON dengan urutan [longitude, latitude] dan kotak batasnya. `is_multi_site` menandai lokasi absen SVP yang didaftarkan Super Admin.
+`geofence_polygons`: GeoJSON dengan urutan [longitude, latitude] dan kotak batasnya. `is_multi_site` menandai lokasi absen supervisor yang didaftarkan Super Admin.
 
 ## Absensi dan biometrik
 

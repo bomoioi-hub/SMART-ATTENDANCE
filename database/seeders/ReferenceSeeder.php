@@ -38,7 +38,7 @@ class ReferenceSeeder extends Seeder
         foreach ([['PNS', 'PNS'], ['PPPK', 'PPPK'], ['TETAP', 'Pegawai tetap'], ['KONTRAK', 'Pegawai kontrak'], ['HONORER', 'Tenaga honorer'], ['DOSEN', 'Dosen'], ['TENDIK', 'Tenaga kependidikan'], ['OUTSOURCING', 'Pegawai outsourcing'], ['SWASTA', 'Pegawai swasta']] as [$code, $name]) {
             EmployeeType::firstOrCreate(['code' => $code], ['name' => $name]);
         }
-        foreach ([['PIMPINAN', 'Pimpinan lembaga', 1], ['KEPALA', 'Kepala unit', 3], ['KASUBBAG', 'Kepala subbagian', 5], ['STAF', 'Staf', 9]] as [$code, $name, $level]) {
+        foreach ([['PIMPINAN', 'Pimpinan lembaga', 1], ['KEPALA', 'Kepala unit', 3], ['KASUBBAG', 'Kepala subbagian', 5], ['SVP', 'Supervisor', 7], ['STAF', 'Staf', 9]] as [$code, $name, $level]) {
             EmployeePosition::firstOrCreate(['code' => $code], ['name' => $name, 'level' => $level]);
         }
         foreach ([

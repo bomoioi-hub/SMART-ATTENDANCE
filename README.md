@@ -25,7 +25,7 @@ Semua gambar diambil dari aplikasi dengan data demo sintetis. Peta tampak tanpa 
 | Pegawai | Absen dengan kamera, mengajukan cuti, izin, dan koreksi, serta mengelola persetujuan data pribadinya |
 | Pimpinan | Memantau bawahan, memutuskan pengajuan, dan mendelegasikan persetujuan |
 | Admin Kepegawaian | Mengelola pegawai, jadwal, shift, dan area GPS, serta memeriksa anomali dan laporan |
-| Super Admin | Mendaftarkan lokasi absen SVP, mengatur peran, identitas institusi, kebijakan, lisensi, remunerasi, dan backup |
+| Super Admin | Mendaftarkan lokasi absen supervisor, mengatur peran, identitas institusi, kebijakan, lisensi, remunerasi, dan backup |
 | Auditor | Membaca audit log dan laporan tanpa dapat mengubah data |
 
 ## Teknologi

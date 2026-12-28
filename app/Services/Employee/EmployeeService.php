@@ -315,8 +315,8 @@ class EmployeeService
     }
 
     /**
-     * Penugasan area bagi pangkat SVP hanya boleh diubah Super Admin. Menaikkan pangkat menjadi SVP juga ditolak bila
-     * pegawai masih memiliki penugasan langsung; tanpa itu, area dapat dititipkan lebih dulu sebelum pangkatnya diubah.
+     * Penugasan area bagi jabatan supervisor hanya boleh diubah Super Admin. Mengubah jabatan menjadi supervisor juga ditolak bila
+     * pegawai masih memiliki penugasan langsung; tanpa itu, area dapat dititipkan lebih dulu sebelum jabatannya diubah.
      */
     private function guardMultiSite(array $data, ?Employee $employee): void
     {
@@ -325,7 +325,7 @@ class EmployeeService
             return;
         }
         $was = (bool) $employee?->isMultiSite();
-        $will = array_key_exists('rank', $data) ? (new Employee(['rank' => $data['rank']]))->isMultiSite() : $was;
+        $will = array_key_exists('position_id', $data) ? (bool) EmployeePosition::find($data['position_id'])?->isMultiSite() : $was;
         if (! $was && ! $will) {
             return;
         }
@@ -333,10 +333,10 @@ class EmployeeService
         $after = array_key_exists('polygons', $data) ? collect($data['polygons'] ?? [])->map('intval')->unique()->sort()->values()->all() : $before;
         $name = $data['name'] ?? $employee?->name;
         if ($before !== $after) {
-            throw ValidationException::withMessages(['polygons' => "Penugasan area untuk pangkat SVP ($name) hanya dapat diubah oleh Super Admin."]);
+            throw ValidationException::withMessages(['polygons' => "Penugasan area untuk jabatan supervisor ($name) hanya dapat diubah oleh Super Admin."]);
         }
         if (! $was && $after) {
-            throw ValidationException::withMessages(['rank' => "$name masih ditugaskan ke area tertentu. Minta Super Admin mengubah pangkatnya menjadi SVP."]);
+            throw ValidationException::withMessages(['position_id' => "$name masih ditugaskan ke area tertentu. Minta Super Admin mengubah jabatannya menjadi supervisor."]);
         }
     }
 
